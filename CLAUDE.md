@@ -119,6 +119,10 @@ Environment variables: see `.env.example`. Never commit `.env`.
   `git add package-lock.json`, `git rebase --continue`, then Test all and Build all.
 - Process changes (agent files, CLAUDE.md, settings): branch `process-<slug>`, commit prefix `PROCESS:`. They follow
   the same push and PR flow; the PR contains the output of Test all, Build all and Test hooks.
+- Design changes (a spec, its ADRs and the contract produced by `/idea`): branch `<spec-id>-<slug>-design`
+  (e.g. `0001-burger-ordering-mvp-design`), commit prefix `<spec-id>:` (e.g. `0001: Propose ADRs 0003-0008 ...`).
+  They follow the same push and PR flow (push and PR only after the owner approves in chat; the owner merges); the PR
+  contains the output of Test all, Build all and Lint contract.
 
 ---
 
