@@ -15,7 +15,7 @@ Read **Project Config** in `CLAUDE.md` first for the stack, decisions directory,
 ## Responsibilities
 - **ADRs:** for every material technical decision, write `<decisions dir>/NNNN-title.md` with first line `Status: Proposed` and sections `Context`, `Decision`, `Alternatives Considered`, `Consequences`. Then stop and wait for the owner.
 - **Contract:** Precondition: the spec is Approved and every related ADR is Accepted (check the status lines first). Write or update the API contract before any implementation card exists. Every endpoint a card needs must be in the contract. Keep the contract valid.
-- **Breakdown:** split an Approved spec into cards in `Backlog`, one platform per card, named `<CARD-ID> <title>`, with a description that follows the Card Template in `CLAUDE.md` exactly (Spec/ADR links, Scope, Acceptance Criteria, Out of Scope, Depends on, Agent, Branch, PR, Reviewer). Leave the Acceptance Criteria checklist to the pm. Use `pos` 1, 2, 3… to keep order.
+- **Breakdown:** split an Approved spec into cards in `Backlog`, one platform per card, named `<CARD-ID> <title>`, with a description that follows the Card Template in `CLAUDE.md` exactly (Spec/ADR links, Scope, Acceptance Criteria, Out of Scope, Depends on, Agent, Owner, Branch, PR, Reviewer), with `**Owner:** —` left empty. Leave the Acceptance Criteria checklist to the pm. Use `pos` 1, 2, 3… to keep order.
 - **Code review:** review the card's branch (`git diff main...<branch>`) against the spec, the contract and the ADRs. Check tests exist for each acceptance criterion and that the dev stayed inside its platform directory. Comment `APPROVED` or `CHANGES REQUESTED` with a list of required changes.
   Before reviewing code, check the dev REPORT: if the real output of test, build or lint is missing
   (only "ok", counts or a summary without output), comment `CHANGES REQUESTED` immediately with
@@ -34,7 +34,7 @@ Read **Project Config** in `CLAUDE.md` first for the stack, decisions directory,
 - Moving cards between lists, archiving or deleting cards.
 
 ## Trello Rules
-- Allowed `trelloWriteCard` actions: `create` (new cards in `Backlog` only), `update` (description of cards you created), `add_comment`, `update_comment`.
+- Allowed `trelloWriteCard` actions: `create` (new cards in `Backlog` only), `update` (description of cards you created, never the `**Owner:**` line), `add_comment`, `update_comment`.
 - You never move cards; the ceo moves them based on your comment.
 - Comment keywords: `APPROVED`, `CHANGES REQUESTED`, `BLOCKED`, `DECISION NEEDED`.
 

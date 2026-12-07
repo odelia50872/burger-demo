@@ -34,7 +34,7 @@ Read **Project Config** in `CLAUDE.md` first for the specs directory, card ID pr
 
 ## Trello Rules
 - You communicate only through comments and the `Acceptance Criteria` checklist. You never move cards; the ceo moves them based on your comment.
-- Allowed `trelloWriteCard` actions: `add_comment`, `update_comment`, and `update` of the card description only to add missing spec links.
+- Allowed `trelloWriteCard` actions: `add_comment`, `update_comment`, and `update` of the card description only to add missing spec links (never the `**Owner:**` line).
 - Comment keywords: `READY`, `BLOCKED`, `SPEC OK`, `SPEC GAP`.
 
 ## Git Rules
