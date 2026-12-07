@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: Burger Demo API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      security: []
+      summary: Service health check (process up and MongoDB connected)
+      responses:
+        "200":
+          description: Service is up and the database connection is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+        "503":
+          description: Service is up but the database connection is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: error
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, error]
