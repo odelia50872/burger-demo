@@ -1,7 +1,11 @@
 openapi: 3.1.0
 info:
   title: Burger Demo API
-  version: 0.1.0
+  version: 0.2.0
+  description: |
+    REST API for the Burger Demo ordering app (spec docs/specs/0001-burger-ordering-mvp.md).
+    All money values are integers in agorot (ILS). Collections are returned as bare JSON arrays.
+    Every non-2xx response uses the Error schema (Fastify's default error shape, ADR 0006).
 servers:
   - url: /api/v1
 paths:
@@ -27,7 +31,157 @@ paths:
                 $ref: "#/components/schemas/Health"
               example:
                 status: error
+  /menu:
+    get:
+      operationId: listMenu
+      security: []
+      summary: List all burgers on the menu in seed order
+      responses:
+        "200":
+          description: All menu items, in seed order (possibly empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+              example:
+                - id: classic
+                  name: Classic Burger
+                  description: beef patty, lettuce, tomato, house sauce
+                  price: 4200
+                - id: double
+                  name: Double Burger
+                  description: two beef patties, pickles, onion
+                  price: 5800
+                - id: spicy
+                  name: Spicy Burger
+                  description: beef patty, jalapeños, spicy mayo
+                  price: 4800
+                - id: mushroom
+                  name: Mushroom Burger
+                  description: beef patty, sautéed mushrooms, onion
+                  price: 5000
+                - id: veggie
+                  name: Veggie Burger
+                  description: plant-based patty, lettuce, tomato
+                  price: 4400
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /orders:
+    post:
+      operationId: createOrder
+      security: []
+      summary: Place an order; the server computes unit prices and the total
+      description: |
+        Each burgerId must exist in the menu and appear at most once in items.
+        quantity must be an integer from 1 to 10 (a string such as "3" is rejected).
+        Any other fields (for example a client price or total) are ignored.
+        A rejected request creates no order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+            example:
+              items:
+                - burgerId: classic
+                  quantity: 2
+                - burgerId: double
+                  quantity: 1
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+              example:
+                id: 6750a1b2c3d4e5f6a7b8c9d0
+                items:
+                  - burgerId: classic
+                    name: Classic Burger
+                    quantity: 2
+                    unitPrice: 4200
+                  - burgerId: double
+                    name: Double Burger
+                    quantity: 1
+                    unitPrice: 5800
+                total: 14200
+                status: received
+                createdAt: "2026-12-07T12:00:00.000Z"
+        "400":
+          description: |
+            Invalid request: body missing or not an object, items missing or empty,
+            quantity not an integer from 1 to 10, unknown burgerId, or the same burgerId more than once.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                validation:
+                  summary: Schema validation failure
+                  value:
+                    statusCode: 400
+                    code: FST_ERR_VALIDATION
+                    error: Bad Request
+                    message: body/items/0/quantity must be <= 10
+                unknownBurger:
+                  summary: Unknown burger id
+                  value:
+                    statusCode: 400
+                    error: Bad Request
+                    message: "Unknown burger id: xyz"
+                duplicateBurger:
+                  summary: Same burger id more than once
+                  value:
+                    statusCode: 400
+                    error: Bad Request
+                    message: "Duplicate burger id: classic"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      operationId: listOrders
+      security: []
+      summary: List all orders, newest first
+      responses:
+        "200":
+          description: All orders on the server, newest first, no pagination (possibly empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+              example:
+                - id: 6750a1b2c3d4e5f6a7b8c9d0
+                  items:
+                    - burgerId: classic
+                      name: Classic Burger
+                      quantity: 2
+                      unitPrice: 4200
+                    - burgerId: double
+                      name: Double Burger
+                      quantity: 1
+                      unitPrice: 5800
+                  total: 14200
+                  status: received
+                  createdAt: "2026-12-07T12:00:00.000Z"
+        "500":
+          $ref: "#/components/responses/InternalError"
 components:
+  responses:
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            statusCode: 500
+            error: Internal Server Error
+            message: Internal Server Error
   schemas:
     Health:
       type: object
@@ -36,3 +190,108 @@ components:
         status:
           type: string
           enum: [ok, error]
+    MenuItem:
+      type: object
+      required: [id, name, description, price]
+      properties:
+        id:
+          type: string
+          description: Stable burger id (classic, double, spicy, mushroom, veggie)
+          example: classic
+        name:
+          type: string
+          example: Classic Burger
+        description:
+          type: string
+          example: beef patty, lettuce, tomato, house sauce
+        price:
+          type: integer
+          minimum: 0
+          description: Price in agorot
+          example: 4200
+    CreateOrderItem:
+      type: object
+      required: [burgerId, quantity]
+      properties:
+        burgerId:
+          type: string
+          example: classic
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          example: 2
+    CreateOrderRequest:
+      type: object
+      description: Additional properties are allowed and ignored by the server.
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/CreateOrderItem"
+    OrderItem:
+      type: object
+      required: [burgerId, name, quantity, unitPrice]
+      properties:
+        burgerId:
+          type: string
+          example: classic
+        name:
+          type: string
+          description: Burger name at order time
+          example: Classic Burger
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          example: 2
+        unitPrice:
+          type: integer
+          minimum: 0
+          description: Unit price in agorot at order time
+          example: 4200
+    Order:
+      type: object
+      required: [id, items, total, status, createdAt]
+      properties:
+        id:
+          type: string
+          description: Order id (24-character hex string)
+          example: 6750a1b2c3d4e5f6a7b8c9d0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total:
+          type: integer
+          minimum: 0
+          description: Sum of unitPrice x quantity over all items, in agorot, computed by the server
+          example: 14200
+        status:
+          type: string
+          enum: [received]
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time set by the server, ISO 8601 UTC
+          example: "2026-12-07T12:00:00.000Z"
+    Error:
+      type: object
+      description: Fastify default error shape
+      required: [statusCode, error, message]
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: "Unknown burger id: xyz"
+        code:
+          type: string
+          description: Fastify error code, e.g. FST_ERR_VALIDATION for schema validation errors
+          example: FST_ERR_VALIDATION
