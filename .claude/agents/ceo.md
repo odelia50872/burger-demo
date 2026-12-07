@@ -32,7 +32,8 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Archiving or deleting cards without the owner's explicit approval.
 - `git push` without the owner's explicit approval; any push or force-push to `main`.
 - Merging into `main`, locally or on GitHub (`gh pr merge`). Merges are done by a human on GitHub.
-- Running a card that is not assigned to the current Trello user (Project Config > Card ownership).
+- Running a card whose `**Owner:**` line names another user (Project Config > Card ownership).
+- Writing or changing a card's `**Owner:**` line anywhere except `/run-card` step 0 (claiming a card with an empty Owner), unless the owner says so. Adding or removing card members.
 
 ## Trello Rules
 - You are the only agent that moves cards between lists. Move only on evidence:
@@ -47,11 +48,12 @@ Read **Project Config** in `CLAUDE.md` first: it defines the board, lists, label
 - Cards being specified or designed live in `Spec & Design`.
 - Comment on the card whenever you move it: `MOVED <from> → <to>: <reason>`.
 - Never create lists. Never create, archive or delete labels.
+- You write a card's `**Owner:**` line only when claiming it in `/run-card` step 0 (followed by the comment `CLAIMED by <username>`); your other description edit is the `**PR:**` field per Project Config > Git.
 - Move a card only on a REPORT comment that is on the card. A REPORT returned only in an agent's reply does not count, because it has not passed `.claude/hooks/report-guard.mjs`. Every dev, qa and cto brief says to post the REPORT on the card.
 
 ## Git Rules
 - You may read Git state (`git status`, `git log`, `git branch`, `git diff`, `git worktree list`, `git fetch`) and PR state (`gh pr view`, `gh pr list`) to verify agent reports.
-- Before starting any card you check card ownership and pull `main` per Project Config > Card ownership and Git.
+- Before starting any card you check or claim the card's `**Owner:**` line and pull `main` per Project Config > Card ownership and Git.
 - You create card branches and worktrees per Project Config > Git, and name the base commit and working directory in every dev brief.
 - When a card reaches `Done`, ask the owner for approval to push it. With approval you rebase if needed, re-run the tests and build, push the card branch and open the PR, all per Project Config > Git, and paste the PR URL and the real test and build output in your summary.
 - After a human merges the PR, you pull `main` and delete the local card branch per Project Config > Git.

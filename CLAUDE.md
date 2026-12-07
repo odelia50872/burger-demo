@@ -76,10 +76,15 @@ Environment variables: see `.env.example`. Never commit `.env`.
   Agents never merge into `main`.
 
 ### Card ownership
-- Run only cards assigned to the current user: before starting a card, get the logged-in Trello user
-  (`trelloReadMember` `get_me`) and the card's members (`trelloReadMember` `list_by_card`).
-- The current user must be a member of the card. If the card has no members, stop and ask the owner to assign it.
-  If it is assigned only to someone else, never take it: report it and stop. Never add or remove card members.
+- Cards are claimed when they start, not assigned at creation. Ownership is the `**Owner:**` line in the card
+  description; Trello card members are no longer required and are not used for ownership. Never add or remove card members.
+- Before starting a card (`/run-card` step 0), get the logged-in Trello user (`trelloReadMember` `get_me`) and read
+  the card's `**Owner:**` line:
+  - Owner empty (`—`, blank, or no Owner line at all, as on cards created before this rule): the ceo writes
+    `**Owner:** <get_me username>` into the card description (`trelloWriteCard` `update`, changing nothing else),
+    posts the comment `CLAIMED by <username>`, then continues.
+  - Owner is the current user: continue.
+  - Owner is someone else: never take the card; report it and stop.
 
 ### Git
 - Main branch: `main`. No direct work on `main`, no push to `main`, no merge into `main`.
@@ -138,7 +143,8 @@ Environment variables: see `.env.example`. Never commit `.env`.
 6. Nobody archives or deletes cards without the owner's approval (enforced by `.claude/hooks/trello-guard.mjs`).
 7. Order: Approved spec → Accepted ADRs → contract → cards. No contract change and no cards while any ADR the spec relies on is `Proposed`.
 8. REPORT comments are checked before posting by `.claude/hooks/report-guard.mjs`: dev `DONE`, qa `PASS` and cto `APPROVED` are rejected without the required output blocks and `Dev REPORT check` line.
-9. Only cards assigned to the current Trello user are run, and nothing reaches `main` except through a pull request merged by a human (Project Config > Card ownership, Git).
+9. Only cards owned by or claimed for the current Trello user are run, and nothing reaches `main` except through a pull request merged by a human (Project Config > Card ownership, Git).
+10. Only `/run-card` step 0, run by the ceo, writes a card's `**Owner:**` line. No agent changes it afterwards unless the owner says so.
 
 ## Card Template
 Every card description follows this template:
@@ -150,6 +156,7 @@ Every card description follows this template:
 **Out of Scope:** what this card does not do
 **Depends on:** <CARD-ID>, ... | none
 **Agent:** backend-dev | web-dev | android-dev
+**Owner:** — (written only by the ceo when the card is claimed in /run-card step 0)
 **Branch:** card/<CARD-ID>-<slug>
 **PR:** — (filled when a PR exists)
 **Reviewer:** cto
@@ -160,7 +167,7 @@ Every card description follows this template:
 |---------|--------------|-----------------|
 | `/idea <description>` | pm writes Draft spec → ceo shows open questions → (approval) → cto proposes ADRs → (approval) → cto writes contract and Backlog cards → ceo shows board | after Draft, after ADRs, at the end |
 | `/adopt` | pm + cto read existing specs, ADRs, board → `docs/reports/adoption-report.md`. No existing document is changed | at the end |
-| `/run-card <ID>` | check assignee + pull main → pm (criteria) → dev → qa → cto review → pm (spec check) → Done → (approval) push + PR | at any decision, at the end |
+| `/run-card <ID>` | check or claim Owner + pull main → pm (criteria) → dev → qa → cto review → pm (spec check) → Done → (approval) push + PR | at any decision, at the end |
 | `/standup` | ceo reports Done / In Progress / Blocked / awaiting owner decision | at the end |
 
 ## Card Lifecycle
