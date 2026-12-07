@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { isDbReady } from "./db.js";
+import { menuRoutes } from "./menu/menu.routes.js";
 
 export const API_PREFIX = "/api/v1";
 
@@ -12,7 +13,10 @@ export interface AppOptions {
 export const buildApp = ({
   isReady = isDbReady,
 }: AppOptions = {}): FastifyInstance => {
-  const app = Fastify({ logger: false });
+  const app = Fastify({
+    logger: false,
+    ajv: { customOptions: { coerceTypes: false } },
+  });
 
   app.register(
     async (api) => {
@@ -21,6 +25,7 @@ export const buildApp = ({
           ? { status: "ok" as const }
           : reply.code(503).send({ status: "error" as const }),
       );
+      await api.register(menuRoutes);
     },
     { prefix: API_PREFIX },
   );
