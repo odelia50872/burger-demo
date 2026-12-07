@@ -1,4 +1,5 @@
-Status: Proposed
+Status: Accepted
+Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
 
 # 0003 Android server address per build type and cleartext HTTP for the local backend
 
