@@ -70,6 +70,9 @@ Environment variables: see `.env.example`. Never commit `.env`.
 
 ### Team and GitHub
 - One owner: `odelia50872` on GitHub, with her own Claude Code session and Trello login.
+- Faigy Rosenfeld is a project member and reviewer. She may appear as a Trello member on any card; that is expected.
+  Trello membership does not decide ownership, only the `**Owner:**` line does (see Card ownership).
+- Currently only `odelianakache` runs a network (this agent team).
 - Remote: `origin` = https://github.com/odelia50872/burger-demo. The GitHub CLI `gh` must be installed and logged in.
 - `main` is protected on GitHub: no direct pushes, no force-pushes; changes reach `main` only through a pull request.
   Card PRs are opened by the ceo after the owner's approval; the owner reviews and merges them on GitHub.
@@ -90,6 +93,9 @@ Environment variables: see `.env.example`. Never commit `.env`.
 - Main branch: `main`. No direct work on `main`, no push to `main`, no merge into `main`.
 - Branch per card: `card/<CARD-ID>-<short-slug>` (e.g. `card/BRG-001-menu-endpoint`), written in the card.
 - Commit message: `<CARD-ID>: <imperative summary>`.
+- Local history: agents may rewrite their own local, unpushed commits on their card branch (e.g. `git reset --soft`,
+  `git commit --amend`). Never rewrite anything already pushed; the only exception is the ceo's
+  `git push --force-with-lease` after a rebase in the push flow below.
 - Before starting any card: `git switch main` and `git pull --ff-only origin main` with a clean working tree. If the pull
   is not a fast-forward, stop and ask the owner.
 - Card branch base: the updated `main`. If a dependency card is `Done` but its PR is not merged yet, branch from that
