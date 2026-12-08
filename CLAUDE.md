@@ -152,6 +152,7 @@ Environment variables: see `.env.example`. Never commit `.env`.
 8. REPORT comments are checked before posting by `.claude/hooks/report-guard.mjs`: dev `DONE`, qa `PASS` and cto `APPROVED` are rejected without the required output blocks and `Dev REPORT check` line.
 9. Only cards owned by or claimed for the current Trello user are run, and nothing reaches `main` except through a pull request merged by a human (Project Config > Card ownership, Git).
 10. Only `/run-card` step 0, run by the ceo, writes a card's `**Owner:**` line. No agent changes it afterwards unless the owner says so.
+11. No agent writes that the owner approved, accepted or decided anything unless the ceo relayed the owner's exact words; then the agent quotes them verbatim with the date.
 
 ## Card Template
 Every card description follows this template:
