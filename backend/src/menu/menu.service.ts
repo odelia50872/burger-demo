@@ -6,6 +6,7 @@ export interface MenuItem {
   name: string;
   description: string;
   price: number;
+  imagePath?: string;
 }
 
 export const toMenuItem = (burger: BurgerDoc): MenuItem => ({
@@ -13,6 +14,7 @@ export const toMenuItem = (burger: BurgerDoc): MenuItem => ({
   name: burger.name,
   description: burger.description,
   price: burger.price,
+  ...(burger.imagePath ? { imagePath: burger.imagePath } : {}),
 });
 
 export const seedMenu = async (): Promise<void> => {

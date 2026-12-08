@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import { isDbReady } from "./db.js";
 import { menuRoutes } from "./menu/menu.routes.js";
@@ -17,6 +19,13 @@ export const buildApp = ({
   const app = Fastify({
     logger: false,
     ajv: { customOptions: { coerceTypes: false } },
+  });
+
+  app.register(fastifyStatic, {
+    prefix: "/images/",
+    root: fileURLToPath(new URL("../public/images", import.meta.url)),
+    decorateReply: false,
+    index: false,
   });
 
   app.register(

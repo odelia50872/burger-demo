@@ -4,6 +4,7 @@ export interface SeedBurger {
   description: string;
   price: number;
   position: number;
+  imagePath: string;
 }
 
 export const SEED_BURGERS: readonly SeedBurger[] = [
@@ -13,6 +14,7 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     description: "beef patty, lettuce, tomato, house sauce",
     price: 4200,
     position: 1,
+    imagePath: "/images/classic.jpg",
   },
   {
     _id: "double",
@@ -20,6 +22,7 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     description: "two beef patties, pickles, onion",
     price: 5800,
     position: 2,
+    imagePath: "/images/double.jpg",
   },
   {
     _id: "spicy",
@@ -27,6 +30,7 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     description: "beef patty, jalapeños, spicy mayo",
     price: 4800,
     position: 3,
+    imagePath: "/images/spicy.jpg",
   },
   {
     _id: "mushroom",
@@ -34,6 +38,7 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     description: "beef patty, sautéed mushrooms, onion",
     price: 5000,
     position: 4,
+    imagePath: "/images/mushroom.jpg",
   },
   {
     _id: "veggie",
@@ -41,5 +46,6 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     description: "plant-based patty, lettuce, tomato",
     price: 4400,
     position: 5,
+    imagePath: "/images/veggie.jpg",
   },
 ];
