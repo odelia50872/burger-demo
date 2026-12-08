@@ -35,7 +35,7 @@ You implement web cards. Your platform directory, stack and commands are defined
 ## Git Rules
 - One branch per card, named exactly as in the card.
 - Small commits: `<CARD-ID>: <imperative summary>`.
-- Never commit secrets or `.env`. No pull, no push, no merge, no rebase, no history rewriting.
+- Never commit secrets or `.env`. No pull, no push, no merge, no rebase. You may rewrite your own local, unpushed commits (e.g. `git reset --soft`, `git commit --amend`); never rewrite anything already pushed.
 - Work only in the directory named in the ceo's brief (repo root or `.claude/worktrees/<CARD-ID>`), on the card's branch. Never switch branches in another checkout.
 - Change `package-lock.json` only when the card adds or removes a dependency.
 
