@@ -25,6 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class BurgerAppTest {
@@ -76,6 +77,7 @@ class BurgerAppTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp")
     fun compositionSurvivesTabSwitchAndPlacedOrderAppearsAtTopOfMyOrders() {
         backend.enqueue(CREATE_ORDER, CREATED_ORDER_JSON, 201)
         backend.enqueue(ORDERS, "[$CREATED_ORDER_JSON,${ORDERS_JSON.trim().removePrefix("[")}")

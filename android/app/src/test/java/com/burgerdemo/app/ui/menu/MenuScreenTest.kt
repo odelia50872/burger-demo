@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class MenuScreenTest {
@@ -35,6 +36,7 @@ class MenuScreenTest {
     )
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp")
     fun loadedShowsNameDescriptionAndPriceInOrder() {
         rule.setContent { MenuScreen(MenuUiState.Loaded(items), MenuActions(onRetry = {})) }
         listOf("Classic Burger", "Beef, lettuce", "₪42", "Cheese Burger", "Beef and cheddar", "₪48")
@@ -75,6 +77,7 @@ class MenuScreenTest {
     ) = MenuUiState.Loaded(items, quantities, placing, placeError, confirmationTotal)
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp")
     fun everyBurgerHasStepperWithQuantityZeroAndNoTotalWhileComposing() {
         rule.setContent { MenuScreen(loaded(mapOf("a1" to 2)), MenuActions(onRetry = {})) }
         rule.onNodeWithTag(quantityTag("a1")).assertTextEquals("2")
