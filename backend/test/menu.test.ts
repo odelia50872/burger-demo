@@ -71,7 +71,7 @@ describe("menu", () => {
       "Classic Burger",
       "Double Burger",
       "Spicy Burger",
-      "Mushroom Burger",
+      "Diner Burger",
       "Veggie Burger",
     ]);
     expect(second).toEqual(first);
@@ -84,7 +84,7 @@ describe("menu", () => {
       { id: "classic", name: "Classic Burger", description: "beef patty, lettuce, tomato, house sauce", price: 4200, imagePath: "/images/classic.jpg" },
       { id: "double", name: "Double Burger", description: "two beef patties, pickles, onion", price: 5800, imagePath: "/images/double.jpg" },
       { id: "spicy", name: "Spicy Burger", description: "beef patty, jalapeños, spicy mayo", price: 4800, imagePath: "/images/spicy.jpg" },
-      { id: "mushroom", name: "Mushroom Burger", description: "beef patty, sautéed mushrooms, onion", price: 5000, imagePath: "/images/mushroom.jpg" },
+      { id: "diner", name: "Diner Burger", description: "beef patty, cheddar, tomato relish, lettuce", price: 5000, imagePath: "/images/diner.jpg" },
       { id: "veggie", name: "Veggie Burger", description: "plant-based patty, lettuce, tomato", price: 4400, imagePath: "/images/veggie.jpg" },
     ]);
     expect(SEED_BURGERS.map((b) => b.position)).toEqual([1, 2, 3, 4, 5]);

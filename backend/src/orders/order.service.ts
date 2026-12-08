@@ -1,4 +1,5 @@
 import { Burger } from "../menu/burger.model.js";
+import { REPLACED_BURGERS, SEED_BURGERS } from "../menu/seed-data.js";
 import { Order, type OrderDoc } from "./order.model.js";
 
 export interface CreateOrderItemInput {
@@ -57,4 +58,19 @@ export const createOrder = async (items: CreateOrderItemInput[]): Promise<OrderV
 export const listOrders = async (): Promise<OrderView[]> => {
   const orders = await Order.find().sort({ createdAt: -1, _id: -1 }).lean();
   return orders.map((order) => toOrder(order as OrderDoc));
+};
+
+export const relabelReplacedBurgers = async (): Promise<number> => {
+  let modified = 0;
+  for (const { from, to } of REPLACED_BURGERS) {
+    const name = SEED_BURGERS.find((burger) => burger._id === to)?.name;
+    if (!name) throw new Error(`Replacement burger not in seed: ${to}`);
+    const result = await Order.updateMany(
+      { "items.burgerId": from },
+      { $set: { "items.$[line].burgerId": to, "items.$[line].name": name } },
+      { arrayFilters: [{ "line.burgerId": from }] },
+    );
+    modified += result.modifiedCount;
+  }
+  return modified;
 };
