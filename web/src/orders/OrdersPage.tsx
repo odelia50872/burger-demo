@@ -8,19 +8,19 @@ export const OrdersPage = () => {
     <LoadView state={state} onRetry={retry}>
       {(orders) =>
         orders.length === 0 ? (
-          <p>No orders yet</p>
+          <p className="message">No orders yet</p>
         ) : (
-          <ul>
+          <ul className="card-list">
             {orders.map((order) => (
-              <li key={order.id}>
-                <ul>
+              <li key={order.id} className="card">
+                <ul className="order-lines">
                   {order.items.map((item) => (
                     <li key={item.burgerId}>
                       {item.name} x {item.quantity}
                     </li>
                   ))}
                 </ul>
-                <p>Total: {formatPrice(order.total)}</p>
+                <p className="price">Total: {formatPrice(order.total)}</p>
                 <p>Status: {order.status}</p>
               </li>
             ))}

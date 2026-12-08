@@ -131,8 +131,9 @@ describe("placing an order", () => {
     const fetchMock = await renderMenu({ [POST_ORDERS]: [never()] });
     add("Classic Burger");
     await userEvent.click(placeButton());
-    await waitFor(() => expect(placeButton().disabled).toBe(true));
-    await userEvent.click(placeButton());
+    const sending = () => screen.getByRole("button", { name: "Sending…" }) as HTMLButtonElement;
+    await waitFor(() => expect(sending().disabled).toBe(true));
+    await userEvent.click(sending());
     expect(posts(fetchMock)).toHaveLength(1);
   });
 

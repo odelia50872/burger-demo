@@ -13,7 +13,7 @@ const never = () => new Promise<Response>(() => {});
 describe("Menu screen", () => {
   it("AC-M6, AC-M7, AC-X1: shows one entry per burger in server order, text only, with prices", async () => {
     const fetchMock = stubFetch({ [MENU]: [menu] });
-    const { container } = render(<App />);
+    render(<App />);
     const entries = await screen.findAllByRole("listitem");
     expect(entries).toHaveLength(2);
     expect(within(entries[0]).getByText("Classic Burger")).toBeTruthy();
@@ -21,7 +21,9 @@ describe("Menu screen", () => {
     expect(within(entries[0]).getByText("₪42")).toBeTruthy();
     expect(within(entries[1]).getByText("Veggie Burger")).toBeTruthy();
     expect(within(entries[1]).getByText("₪38")).toBeTruthy();
-    expect(container.querySelector("img")).toBeNull();
+    for (const [index, burger] of menu.entries()) {
+      expect(entries[index].querySelector("img")?.getAttribute("src")).toBe(burger.imagePath);
+    }
     expect(requestedPaths(fetchMock)).toEqual([MENU]);
   });
 
