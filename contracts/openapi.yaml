@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Burger Demo API
-  version: 0.3.0
+  version: 0.3.1
   description: |
     REST API for the Burger Demo ordering app (specs docs/specs/0001-burger-ordering-mvp.md and
     docs/specs/0002-visual-polish.md).
@@ -63,11 +63,11 @@ paths:
                   description: beef patty, jalapeños, spicy mayo
                   price: 4800
                   imagePath: /images/spicy.jpg
-                - id: mushroom
-                  name: Mushroom Burger
-                  description: beef patty, sautéed mushrooms, onion
+                - id: diner
+                  name: Diner Burger
+                  description: beef patty, cheddar, tomato relish, lettuce
                   price: 5000
-                  imagePath: /images/mushroom.jpg
+                  imagePath: /images/diner.jpg
                 - id: veggie
                   name: Veggie Burger
                   description: plant-based patty, lettuce, tomato
@@ -246,7 +246,7 @@ components:
       properties:
         id:
           type: string
-          description: Stable burger id (classic, double, spicy, mushroom, veggie)
+          description: Stable burger id (classic, double, spicy, diner, veggie)
           example: classic
         name:
           type: string
@@ -294,10 +294,11 @@ components:
       properties:
         burgerId:
           type: string
+          description: Burger id at order time; lines of a burger the owner replaced show the replacement's id (spec 0002 AC-I10, ADR 0009 Amendment B)
           example: classic
         name:
           type: string
-          description: Burger name at order time
+          description: Burger name at order time; lines of a burger the owner replaced show the replacement's name (spec 0002 AC-I10, ADR 0009 Amendment B)
           example: Classic Burger
         quantity:
           type: integer

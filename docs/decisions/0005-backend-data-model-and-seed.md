@@ -1,6 +1,8 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
 Amended: section 1 (`burgers` gets optional `imagePath`) by ADR 0009 section 3; owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
+Amended: sections 1 and 2, exception for replaced burgers, by ADR 0009 Amendment B (B2, B3). A burger the owner replaces on the menu (`REPLACED_BURGERS` in `backend/src/menu/seed-data.ts`; today only `mushroom` -> `diner`) is relabelled once in stored orders by `relabelReplacedBurgers()` at server start and in the seed: only `burgerId` and `name` of the matching lines change; `quantity`, `unitPrice`, `total`, `status` and `createdAt` stay as stored; a second run changes nothing; it cannot be undone without a backup. "Later menu changes do not alter stored orders" and "Orders are never touched by the seed" hold for every other menu change. `seedMenu()` deletes non-seed burgers before the upserts (B2), and the burger ids are `classic`, `double`, `spicy`, `diner`, `veggie`.
+Accepted-by: owner, 2026-12-09, relayed by ceo: "One-off rewrite (Recommended)"
 
 # 0005 Backend data model, order snapshots and menu seed
 
