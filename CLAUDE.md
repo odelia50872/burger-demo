@@ -54,6 +54,7 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Android: unit and Compose tests (JVM) | `android/gradlew -p android :app:testDebugUnitTest` |
 | Android: start emulator (manual) | `"$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0` |
 | Android: install on running emulator | `android/gradlew -p android :app:installDebug` |
+| Android: grant local network permission (after each install, ADR 0003) | `"$ANDROID_HOME/platform-tools/adb" shell pm grant com.burgerdemo.app android.permission.ACCESS_LOCAL_NETWORK` |
 | Android: launch app | `"$ANDROID_HOME/platform-tools/adb" shell am start -n com.burgerdemo.app/.MainActivity` |
 
 Android commands run from the repository root in Git Bash and require `JAVA_HOME` (the JDK from ADR 0001) and `ANDROID_HOME` (the Android SDK).
@@ -151,6 +152,7 @@ Environment variables: see `.env.example`. Never commit `.env`.
 8. REPORT comments are checked before posting by `.claude/hooks/report-guard.mjs`: dev `DONE`, qa `PASS` and cto `APPROVED` are rejected without the required output blocks and `Dev REPORT check` line.
 9. Only cards owned by or claimed for the current Trello user are run, and nothing reaches `main` except through a pull request merged by a human (Project Config > Card ownership, Git).
 10. Only `/run-card` step 0, run by the ceo, writes a card's `**Owner:**` line. No agent changes it afterwards unless the owner says so.
+11. No agent writes that the owner approved, accepted or decided anything unless the ceo relayed the owner's exact words; then the agent quotes them verbatim with the date.
 
 ## Card Template
 Every card description follows this template:
