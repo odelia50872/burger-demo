@@ -8,7 +8,8 @@ import { useApp, useTestDatabase } from "./db-helpers.js";
 const IMAGES_DIR = new URL("../public/images/", import.meta.url);
 const LICENSES = new URL("../../docs/assets/LICENSES.md", import.meta.url);
 const MAX_BYTES = 200 * 1024;
-const IMAGE_LICENSES = ["CC0", "Unsplash License", "Pexels License"];
+const OWNER_LICENSE = "Owner's own work";
+const IMAGE_LICENSES = ["CC0", "Unsplash License", "Pexels License", OWNER_LICENSE];
 
 const imageFiles = () => readdirSync(IMAGES_DIR).sort();
 
@@ -112,9 +113,15 @@ describe("image provenance", () => {
       const row = rows.find(([name]) => name!.endsWith(`/${file}`));
       expect(row, file).toBeDefined();
       const [, source, author, license] = row!;
-      expect(source).toMatch(/^https:\/\//);
       expect(author).not.toBe("");
       expect(IMAGE_LICENSES).toContain(license);
+      if (license === OWNER_LICENSE) {
+        expect(source).toMatch(/^owner-created( \(|,)/);
+        expect(source).toContain("incoming-images/");
+        expect(author).toBe("Odelia Nakache");
+      } else {
+        expect(source).toMatch(/^https:\/\//);
+      }
     }
   });
 

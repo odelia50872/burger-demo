@@ -18,12 +18,12 @@ export const toMenuItem = (burger: BurgerDoc): MenuItem => ({
 });
 
 export const seedMenu = async (): Promise<void> => {
+  await Burger.deleteMany({ _id: { $nin: SEED_BURGERS.map((b) => b._id) } });
   await Burger.bulkWrite(
     SEED_BURGERS.map(({ _id, ...fields }) => ({
       updateOne: { filter: { _id }, update: { $set: fields }, upsert: true },
     })),
   );
-  await Burger.deleteMany({ _id: { $nin: SEED_BURGERS.map((b) => b._id) } });
 };
 
 export const listMenu = async (): Promise<MenuItem[]> => {

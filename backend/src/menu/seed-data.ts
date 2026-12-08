@@ -33,12 +33,12 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     imagePath: "/images/spicy.jpg",
   },
   {
-    _id: "mushroom",
-    name: "Mushroom Burger",
-    description: "beef patty, sautéed mushrooms, onion",
+    _id: "diner",
+    name: "Diner Burger",
+    description: "beef patty, cheddar, tomato relish, lettuce",
     price: 5000,
     position: 4,
-    imagePath: "/images/mushroom.jpg",
+    imagePath: "/images/diner.jpg",
   },
   {
     _id: "veggie",
@@ -48,4 +48,8 @@ export const SEED_BURGERS: readonly SeedBurger[] = [
     position: 5,
     imagePath: "/images/veggie.jpg",
   },
+];
+
+export const REPLACED_BURGERS: readonly { from: string; to: string }[] = [
+  { from: "mushroom", to: "diner" },
 ];

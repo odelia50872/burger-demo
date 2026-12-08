@@ -2,6 +2,7 @@ Status: Approved
 Approved-by: owner, 2026-12-07, relayed by ceo: "Have the pm set Status: Approved. Spec 0001 approved."
 Amended: owner, 2026-12-07, relayed by ceo: "Spec alignment: yes, have the pm add the duplicate-burger rule and the UI wording to the spec."
 Superseded in part by spec 0002 (docs/specs/0002-visual-polish.md) for AC-M6 ("text only") and the Out of Scope item "Images of burgers", owner, relayed by ceo, 2026-12-08: "Yes, formally amend spec 0001: add a line under its status saying it is superseded in part by spec 0002 ("text only" and "Images of burgers" out of scope)."
+Superseded in part by spec 0002 (docs/specs/0002-visual-polish.md, amendment 2026-12-09) for Seed data item 4 (Mushroom Burger replaced by Diner Burger), owner, relayed by ceo, 2026-12-09: "Replace the menu item".
 
 # 0001 Burger Ordering MVP
 
@@ -29,6 +30,7 @@ Seed data (name: description, price in agorot / displayed price):
 2. Double Burger: two beef patties, pickles, onion. 5800 / ₪58
 3. Spicy Burger: beef patty, jalapeños, spicy mayo. 4800 / ₪48
 4. Mushroom Burger: beef patty, sautéed mushrooms, onion. 5000 / ₪50
+   Superseded in part by spec 0002 (amendment 2026-12-09, AC-I10), owner, relayed by ceo: "Instead of the Mushroom Burger, I want you to create a burger based on the images in the folder." then "Replace the menu item". Replacement item 4: Diner Burger: beef patty, cheddar, tomato relish, lettuce. 5000 / ₪50 (the owner chose the name "Diner Burger" and "Keep 50.00"). The Mushroom Burger is no longer on the menu.
 5. Veggie Burger: plant-based patty, lettuce, tomato. 4400 / ₪44
 
 ### Menu (web and Android)

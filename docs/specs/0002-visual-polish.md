@@ -1,4 +1,5 @@
 Status: Approved
+Approved-by: owner, 2026-12-09, relayed by ceo: "PR #17 (new Classic photo): don't merge it. Change of plan and of rules for the images. Rule changes for spec 0002 and ADR 0009, decided by me: - Cheese in the burger photos is allowed. - AI-generated images I created myself are allowed. Use my images in C:\Users\odeli\burger-demo\incoming-images: classic, double, spicy, mushroom, veggie. Widen BRG-013 from the Classic photo only to all 5 images, on the same branch, so PR #17 gets updated. - Resize them to the ADR 0009 format (800×600 JPEG, at most 200 KB). If that needs a new tool, ask me first. - Update ADR 0009, docs/assets/LICENSES.md and spec 0002 with these rule changes, quoting this message. - Don't commit the incoming-images folder; delete it after the files are copied."
 Approved-by: owner, 2026-12-08, relayed by ceo: "Have the pm add these answers and set Status: Approved. Spec 0002 approved."
 Amended: owner, 2026-12-08, relayed by ceo: "\"Sending…\" with a single ellipsis character: confirmed. Have the pm correct AC-Q6 to match."
 Amended: owner, 2026-12-08, relayed by ceo: "Yes, have the pm amend AC-V1 and AC-V3 so a missing imagePath shows the placeholder, matching the ADRs."
@@ -23,12 +24,13 @@ Give the web and Android clients a more polished, consistent look (burger images
 - AC-I1: Each of the 5 seeded burgers has exactly one image, and `GET /api/v1/menu` returns, for each menu item, a field named `imagePath` (a relative path, for example `/images/classic.webp`) in addition to the existing fields (id, name, description, price).
 - AC-I2: The backend serves the image files as static files from `backend/public/images/`; requesting each burger's `imagePath` on the backend's base address returns HTTP 200 with an image content type (`image/webp` or `image/jpeg`).
 - AC-I3: Seeding twice still yields exactly 5 burgers, each with its `imagePath` (extends AC-M3); running the seed against a database that already contains the burgers without images updates the existing burgers with their `imagePath` (no fresh database needed).
-- AC-I4: Names, descriptions, prices, menu order, order placement, order list and totals returned by the API are unchanged from spec 0001: all existing 0001 backend criteria (AC-M1 to AC-M5, AC-O5, AC-O6, AC-O8, AC-O12, AC-R1) still pass. An existing test may be changed only to add the new imagePath to its expected values (nothing else in the test), and each such change is listed in the dev REPORT by file and test name.
-- AC-I5: `docs/assets/LICENSES.md` contains a table with the columns file, source URL, author and license, with one row for every image file, every icon source and every font used (system fonts: a row or note stating that no font files are bundled); a check shows that every image file in `backend/public/images/` has a row and every row has a non-empty source URL, author and license.
-- AC-I6: Every image has the license CC0, the Unsplash license or the Pexels license. No CC-BY image and no AI-generated image is present.
-- AC-I7: Image files are WebP or JPEG, at most 200 KB each, about 800x600 pixels, and located in `backend/public/images/`.
-- AC-I8: The 5 images (with their source links) are proposed by the team and approved by the owner at Gate 2 before they are committed as final.
+- AC-I4: Names, descriptions, prices, menu order, order placement, order list and totals returned by the API are unchanged from spec 0001, except menu item 4, which is replaced by the Diner Burger, and past Mushroom Burger orders, which show the item name "Diner Burger" (amendment 2026-12-09, AC-I10): all existing 0001 backend criteria (AC-M1 to AC-M5, AC-O5, AC-O6, AC-O8, AC-O12, AC-R1) still pass. An existing test may be changed only to add the new imagePath to its expected values (nothing else in the test), and each such change is listed in the dev REPORT by file and test name. Tests that name or describe the Mushroom Burger may also be changed to the Diner Burger values of AC-I10 (amendment 2026-12-09); each such change is likewise listed in the dev REPORT by file and test name.
+- AC-I5: `docs/assets/LICENSES.md` contains a table with the columns file, source URL, author and license, with one row for every image file, every icon source and every font used (system fonts: a row or note stating that no font files are bundled); a check shows that every image file in `backend/public/images/` has a row and every row has a non-empty source, author and license. For the owner's own images (amendment 2026-12-09) the source is not a URL but text such as "owner-created (Ideogram AI), incoming-images/classic burger.jpeg", the author is "Odelia Nakache" and the license is "Owner's own work"; every other row still needs a source URL. Amended 2026-12-09 (was: "every row has a non-empty source URL, author and license").
+- AC-I6: Every image has the license CC0, the Unsplash license, the Pexels license, or "Owner's own work" (images the owner created herself, including AI-generated ones). No CC-BY image and no AI-generated image that is not the owner's own creation is present. Cheese in the burger photos is allowed. Amended 2026-12-09 (was: "Every image has the license CC0, the Unsplash license or the Pexels license. No CC-BY image and no AI-generated image is present.").
+- AC-I7: Image files are WebP or JPEG, at most 200 KB each, about 800x600 pixels, and located in `backend/public/images/`. (Unchanged; the owner's 5 images are resized to 800x600 JPEG, at most 200 KB, per ADR 0009. If resizing needs a new tool, the owner is asked first.)
+- AC-I8: The 5 images are the owner's own files from `incoming-images`: Classic = "classic burger.jpeg", Double = "Pastrami burger.png", Spicy = "Hamburger with pickles.jpeg", Veggie = "Wholemeal hamburger.jpeg", and the Diner Burger (AC-I10) = "Hamburger with sauce.jpeg". They are chosen by the owner, so no further Gate 2 approval of image sources is needed. Amended 2026-12-09 (was: "The 5 images (with their source links) are proposed by the team and approved by the owner at Gate 2 before they are committed as final."). The `incoming-images` folder is not committed and is deleted after the files are copied.
 - AC-I9: `contracts/openapi.yaml` contains the `imagePath` field on menu items and the static image route; no caching requirements are defined.
+- AC-I10 (amendment 2026-12-09): The Mushroom Burger is removed from the menu and replaced by the Diner Burger: name "Diner Burger", description "beef patty, cheddar, tomato relish, lettuce", price 5000 agorot (displayed "₪50"), image from "Hamburger with sauce.jpeg". On a freshly seeded database `GET /api/v1/menu` returns exactly 5 burgers, none named "Mushroom Burger", and the Diner Burger is among them with exactly these values. Seeding a database that already contains the Mushroom Burger results in a menu with exactly 5 burgers and no Mushroom Burger (extends AC-I3). The Diner Burger is at menu position 4 (order: Classic, Double, Spicy, Diner Burger, Veggie), decided by the owner (question 19). My orders shows past orders that contained the Mushroom Burger with the item name "Diner Burger" (decided by the owner, question 20), and no order on My orders shows "Mushroom Burger". Past orders keep their stored price and total; only the item name changes (decided by the owner, question 21). This changes only the displayed item name; the total calculation and the order API behavior stay unchanged (AC-X1). The burger's id, the image file name and the technical handling and migration of existing orders that reference the Mushroom Burger are left to the cto (ADR).
 
 ### Burger images (web and Android)
 - AC-V1: The menu screen on web and on Android shows, for each burger whose menu item has an `imagePath`, its image next to or above its name, description and price. Each client builds the full image URL from its own base address plus the `imagePath` returned by the server (web via its current setup, Android via `10.0.2.2:3000`); the client contains no hard-coded burger image mapping. When a menu item has no `imagePath`, the client makes no image request for it (see AC-V3).
@@ -79,7 +81,7 @@ Give the web and Android clients a more polished, consistent look (burger images
 - Mobile web / responsive requirements.
 - Accessibility requirements beyond AC-V6.
 - Localization.
-- Changes to seeded names, descriptions, prices or the number of burgers.
+- Changes to seeded names, descriptions, prices or the number of burgers, except the replacement of the Mushroom Burger by the Diner Burger (amendment 2026-12-09, AC-I10).
 - Image optimisation pipelines, CDN, caching requirements.
 - Web fonts and font downloads.
 
@@ -92,12 +94,43 @@ The owner confirmed assumptions A1 to A10 as OK on 2026-12-08 ("Assumptions A1-A
 - ASSUMPTION: A5: The "quantity buttons" are the per-burger + and - buttons on the Menu screen of each client.
 - ASSUMPTION: A6: "Same layout and flow as today" means no element is added, removed or reordered other than the image, tab icons and app-name header.
 - ASSUMPTION: A7: A device or browser running locally against the local backend is the only environment (as in spec 0001, AC-X6 and Out of Scope "Hosted deployment"), so image URLs are built from each client's own base address.
-- ASSUMPTION: A8: "Images we create" is superseded by the owner's rule (answer 7): only CC0, Unsplash or Pexels licensed images; no AI-generated images.
+- ASSUMPTION: A8: "Images we create" is superseded by the owner's rule (answer 7): only CC0, Unsplash or Pexels licensed images; no AI-generated images. Superseded in part by the amendment of 2026-12-09: the owner's own images, including AI-generated ones she created, are allowed.
+- A11 (amendment 2026-12-09): no longer an assumption; decided by the owner as criterion AC-I10 (menu position 4). See question 19.
 - ASSUMPTION: A9: Existing ADRs 0001 to 0008 stay as they are; decisions on image loading in the clients, the design reference and palette, and new libraries need new or amended ADRs written by the cto and approved by the owner.
 - ASSUMPTION: A10: The Android emulator and Chrome are used for manual verification, as in spec 0001.
 
+## Amendment 2026-12-09: owner's image rules and menu change
+Owner's message, 2026-12-09, relayed by ceo, verbatim:
+"PR #17 (new Classic photo): don't merge it. Change of plan and of rules for the images.
+Rule changes for spec 0002 and ADR 0009, decided by me:
+- Cheese in the burger photos is allowed.
+- AI-generated images I created myself are allowed.
+Use my images in C:\Users\odeli\burger-demo\incoming-images: classic, double, spicy, mushroom, veggie.
+Widen BRG-013 from the Classic photo only to all 5 images, on the same branch, so PR #17 gets updated.
+- Resize them to the ADR 0009 format (800×600 JPEG, at most 200 KB). If that needs a new tool, ask me first.
+- Update ADR 0009, docs/assets/LICENSES.md and spec 0002 with these rule changes, quoting this message.
+- Don't commit the incoming-images folder; delete it after the files are copied."
+
+Owner's follow-up answers, 2026-12-09, relayed by ceo (option labels she chose, verbatim):
+- Double: "Pastrami burger.png (Recommended)"
+- Spicy/Veggie: "Pickles + Wholemeal (Recommended)" (Spicy = "Hamburger with pickles.jpeg", Veggie = "Wholemeal hamburger.jpeg")
+- Classic: "classic burger.jpeg"
+- Provenance test: "Yes, update the test (Recommended)" (rows read e.g. source "owner-created (Ideogram AI), incoming-images/classic burger.jpeg", author "Odelia Nakache", license "Owner's own work"; the test also accepts that license and a non-URL source for it; all other checks stay)
+- Mushroom: "Instead of the Mushroom Burger, I want you to create a burger based on the images in the folder." then "Replace the menu item" (remove the Mushroom Burger from the menu and add a new burger matching one of the remaining images; menu data, seed and some backend tests change; spec 0001/0002 amendment)
+- New burger: "Diner Burger" ("Hamburger with sauce.jpeg"; name "Diner Burger", description "beef patty, cheddar, tomato relish, lettuce")
+- Price: "Keep 50.00" (same as the Mushroom Burger, stored as 5000)
+
+Criteria changed by this amendment: AC-I4, AC-I5, AC-I6, AC-I8 (reworded), AC-I10 (new); Out of Scope (seeded names item) and assumption A8 (amended), A11 (new). Spec 0001 carries a matching note on its Seed data item 4.
+
 ## Open Questions
-None. Questions 1 to 18 were answered by the owner on 2026-12-08 (relayed by ceo) and are recorded as follows:
+Open since the 2026-12-09 amendment: none.
+
+Answered 2026-12-09 (relayed by ceo):
+19. Resolved: "where should the new Diner Burger appear in the menu?" Owner: "Position 4 (Recommended)", option text: "It takes the Mushroom Burger's place: Classic, Double, Spicy, Diner, Veggie." (AC-I10; assumption A11 closed).
+20. Resolved: "orders already placed with the Mushroom Burger. What should My orders show for them?" Owner: "Show "Diner Burger"", option text: "Past Mushroom orders are relabelled as the Diner Burger." (AC-I10).
+21. Resolved: "should their stored prices and totals stay exactly as they were when placed?" Owner: "Keep as placed (Recommended)", option text: "Only the item name changes. Every past order keeps its stored price and total." (AC-I10).
+
+Earlier: questions 1 to 18 were answered by the owner on 2026-12-08 (relayed by ceo) and are recorded as follows:
 1. Resolved: static files served by the backend (AC-I2).
 2. Resolved: a relative path in a field named `imagePath`; each client builds the full URL from its own base address (AC-I1, AC-V1).
 3. Resolved: the field and the static image route are added to the contract; no caching requirements (AC-I9).
