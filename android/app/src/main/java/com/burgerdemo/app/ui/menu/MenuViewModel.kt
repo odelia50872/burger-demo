@@ -39,6 +39,7 @@ class MenuViewModel(private val api: DefaultApi) : ViewModel() {
     fun decrement(id: String) = changeQuantity(id, -1)
 
     private fun changeQuantity(id: String, delta: Int) = updateLoaded { loaded ->
+        if (loaded.placing) return@updateLoaded loaded
         val quantity = (loaded.quantityOf(id) + delta).coerceIn(0, MAX_QUANTITY)
         loaded.copy(
             quantities = loaded.quantities + (id to quantity),

@@ -112,7 +112,7 @@ class MenuScreenTest {
         rule.setContent { MenuScreen(state, actions) }
         rule.onNodeWithText("Place order").assertIsDisplayed().assertIsNotEnabled()
         state = loaded(mapOf("a1" to 1), placing = true)
-        rule.onNodeWithText("Place order").assertIsNotEnabled()
+        rule.onNodeWithText("Sending…").assertIsNotEnabled()
         state = loaded(mapOf("a1" to 1))
         rule.onNodeWithText("Place order").assertIsEnabled().performClick()
         assertEquals(1, placed)

@@ -9,7 +9,8 @@ import com.burgerdemo.app.ui.BurgerApp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val api = ApiFactory.create(BuildConfig.API_BASE_URL)
-        setContent { BurgerApp(api) }
+        val baseUrl = BuildConfig.API_BASE_URL
+        val api = ApiFactory.create(baseUrl)
+        setContent { BurgerApp(api, baseUrl) }
     }
 }
