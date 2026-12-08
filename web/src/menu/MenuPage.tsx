@@ -1,6 +1,6 @@
 import type { MenuItem } from "../api/types";
 import { formatPrice } from "../format";
-import { MAX_QUANTITY, type OrderComposition } from "../orders/useOrderComposition";
+import { MAX_QUANTITY, type OrderComposition } from "./useOrderComposition";
 import { ErrorMessage } from "../ui/ErrorMessage";
 
 type Props = { items: MenuItem[]; composition: OrderComposition };

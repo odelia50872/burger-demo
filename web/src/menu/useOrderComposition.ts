@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { createOrder } from "../api/client";
 
 export const MAX_QUANTITY = 10;
@@ -24,9 +24,13 @@ export const useOrderComposition = () => {
     setPhase((current) => (current.status === "sending" ? current : { status: "idle" }));
   }, []);
 
-  const items = Object.entries(quantities)
-    .filter(([, quantity]) => quantity > 0)
-    .map(([burgerId, quantity]) => ({ burgerId, quantity }));
+  const items = useMemo(
+    () =>
+      Object.entries(quantities)
+        .filter(([, quantity]) => quantity > 0)
+        .map(([burgerId, quantity]) => ({ burgerId, quantity })),
+    [quantities],
+  );
 
   const place = useCallback(async () => {
     if (inFlight.current || items.length === 0) return;

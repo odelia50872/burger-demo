@@ -3,7 +3,7 @@ import { LoadView } from "./ui/LoadView";
 import { MenuPage } from "./menu/MenuPage";
 import { useMenu } from "./menu/useMenu";
 import { OrdersPage } from "./orders/OrdersPage";
-import { useOrderComposition } from "./orders/useOrderComposition";
+import { useOrderComposition } from "./menu/useOrderComposition";
 
 const TABS = ["Menu", "My orders"] as const;
 type Tab = (typeof TABS)[number];
