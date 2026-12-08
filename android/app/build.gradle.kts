@@ -46,6 +46,16 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/v1/\"")
+        }
+        release {
+            buildConfigField("String", "API_BASE_URL", "\"https://api.invalid/api/v1/\"")
+        }
     }
 
     testOptions {

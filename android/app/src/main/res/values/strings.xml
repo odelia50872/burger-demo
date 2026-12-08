@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Burger Demo</string>
+    <string name="tab_menu">Menu</string>
+    <string name="tab_orders">My orders</string>
+    <string name="loading">Loading</string>
+    <string name="error_message">Something went wrong</string>
+    <string name="retry">Retry</string>
+    <string name="menu_empty">Menu is unavailable</string>
+    <string name="orders_empty">No orders yet</string>
+    <string name="order_item_line">%1$s x %2$d</string>
+    <string name="order_total">Total: %1$s</string>
+    <string name="order_status">Status: %1$s</string>
 </resources>
