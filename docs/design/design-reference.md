@@ -1,6 +1,7 @@
 # Burger Demo design reference
 
-Status: Current (initial values from ADR 0010, accepted by the owner on 2026-12-08)
+Status: Current (initial values from ADR 0010, accepted by the owner on 2026-12-08; change P1, square uncropped burger image box, accepted on 2026-12-09 in ADR 0010 Amendment A)
+Accepted-by: owner, 2026-12-09, relayed by ceo: "4. Yes, as wide as the card, capped at 320, centred." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 Spec: docs/specs/0002-visual-polish.md
 Decided in: docs/decisions/0010-design-reference.md; client implementation in docs/decisions/0011-web-visual-polish.md (web) and docs/decisions/0012-android-visual-polish.md (Android); disabled state while sending in docs/decisions/0013-disabled-controls-while-sending.md
 
@@ -9,7 +10,7 @@ This is the only document that defines visual values for the web and Android cli
 ## 1. Token naming and mapping
 | Client | Central definition | Naming |
 |---|---|---|
-| Web | `web/src/theme.css`, CSS custom properties on `:root` (ADR 0011 section 1) | kebab-case with a group prefix: colors `--color-<token>` (`brandDark` -> `--color-brand-dark`), spacing `--space-<token>`, radii `--radius-<token without "radius">` (`radiusCard` -> `--radius-card`), type `--font-size-<token>` / `--font-weight-<token>`, sizes `--size-<token>` (`imageHeight` -> `--size-image-height`), font `--font-family` |
+| Web | `web/src/theme.css`, CSS custom properties on `:root` (ADR 0011 section 1) | kebab-case with a group prefix: colors `--color-<token>` (`brandDark` -> `--color-brand-dark`), spacing `--space-<token>`, radii `--radius-<token without "radius">` (`radiusCard` -> `--radius-card`), type `--font-size-<token>` / `--font-weight-<token>`, sizes `--size-<token>` (`imageMaxSize` -> `--size-image-max-size`), font `--font-family` |
 | Android | package `com.burgerdemo.app.ui.theme`: `BurgerColors`, `Typography`, `Spacing`, `Sizes`, `BurgerTheme` (ADR 0012 section 3) | camelCase token names exactly as in this document |
 
 Screen code uses only these definitions: no color, size or font literals outside `theme.css` (web) or `ui.theme` (Android).
@@ -63,7 +64,7 @@ System fonts only; no font file is downloaded or bundled, and no icon font is us
 | Radius | `radiusControl` | 8 |
 | Radius | `radiusImage` | 8 |
 | Size | `headerHeight` | 56 |
-| Size | `imageHeight` | 160 |
+| Size | `imageMaxSize` | 320 (web `--size-image-max-size`, Android `Sizes.imageMaxSize`) |
 | Size | `quantityButton` | 40 (square) |
 | Size | `buttonHeight` | 48 |
 | Size | `iconSize` | 24 |
@@ -92,7 +93,9 @@ No spacing value outside the spacing scale is used.
 - Order card: its existing elements in their existing order, no image; text in `body`, total in `price`.
 
 ### 5.4 Burger image and placeholder
-- Full card width, height `imageHeight`, center-crop, radius `radiusImage`, margin below `m`.
+- Square box (aspect ratio 1:1): width = card content width, at most `imageMaxSize`; height = width; centered horizontally in the card; radius `radiusImage`, margin below `m`.
+- The whole image is visible: it is scaled to fit inside the box without cropping (web `object-fit: contain`, Android `ContentScale.Fit`), centered. The image files are 800x800 (ADR 0009), so they fill the box; any free space shows the `placeholder` color.
+- Resulting sizes: web 320 x 320 in the 720 px column; 360 dp phone 294 x 294; 411 dp phone 320 x 320.
 - A `placeholder` box of the same size and radius is always drawn behind the image. The image is shown over it only once loaded, so the box alone is visible while loading, when loading fails, and when the menu item has no `imagePath` (optional field, ADR 0009). No broken-image icon, spinner or error text is shown.
 - Alt text (web) / content description (Android) = burger name; when there is no image, the box carries the burger name instead.
 - Name, description, price and quantity controls never depend on the image state.

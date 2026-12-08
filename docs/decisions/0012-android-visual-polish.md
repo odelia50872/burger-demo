@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
+Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
 
 # 0012 Android: theme, image loading with Coil, tab icons and placeholder
 
@@ -52,6 +53,25 @@ Version checks on 2026-12-08 (Maven Central and Google Maven POMs / AAR metadata
 - Fixtures that build `MenuItem` (e.g. `MenuScreenTest`, `FakeBackend` JSON) get `imagePath` where a test needs an image; because the field is optional, existing fixtures still compile without it. Existing tests keep passing (AC-X2).
 - Same images and same colors on web and Android (AC-V2, AC-S3) and the unchanged layout (AC-S5) are checked manually by qa on the API 37 emulator (after `installDebug` and the ADR 0003 `pm grant`) and in Chrome.
 
+## Amendment A (2026-12-09): square box, whole image visible
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "6. Accepted, with the new square-box test." "7. Approved as described. Every changed test is listed in the report." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
+
+Follows ADR 0010 Amendment A (Accepted) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
+
+Facts in `android/` on `main` @ ae56d6c: `ui/theme/Dimens.kt` has `Sizes.imageHeight = 160.dp`; `ui/menu/BurgerImage.kt` builds the box with `fillMaxWidth().height(Sizes.imageHeight).clip(Sizes.imageShape).background(BurgerColors.placeholder).testTag(IMAGE_PLACEHOLDER_TAG)` and draws `AsyncImage(..., contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())`; `MenuScreen` calls `BurgerImage(url, name, Modifier.padding(bottom = Spacing.m))`. Tests use `IMAGE_PLACEHOLDER_TAG` only for existence/display and count (`MenuImageTest`, `BurgerAppChromeTest`); no test asserts the height, the width or the `ContentScale`.
+
+AA1. `ui/theme/Dimens.kt`: `Sizes.imageHeight` is replaced by `Sizes.imageMaxSize = 320.dp` (token `imageMaxSize`). No other token changes.
+
+AA2. `ui/menu/BurgerImage.kt`: the composable gets an outer `Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter)` (the caller's modifier, e.g. the bottom padding, still applies to the whole element), and inside it the square box `Modifier.widthIn(max = Sizes.imageMaxSize).fillMaxWidth().aspectRatio(1f).clip(Sizes.imageShape).background(BurgerColors.placeholder).testTag(IMAGE_PLACEHOLDER_TAG)` (same tag, same semantics for the missing-`imagePath` case). `AsyncImage` uses **`contentScale = ContentScale.Fit`** (default `Alignment.Center`) instead of `ContentScale.Crop`; `matchParentSize()`, the content description and the no-painter rule stay. `MenuScreen` is unchanged. All modifiers are stable Compose Foundation 1.12 APIs; no new dependency, no version change.
+
+AA3. Tests (JVM, ADR 0002):
+- Existing tests: **no assertion changes needed** (`MenuImageTest`, `BurgerAppChromeTest`, `MenuScreenTest`, `MenuSendingScreenTest`, `BurgerAppTest` do not assert size or scale).
+- Layout risk: the image box grows from 160 dp to the card width (254 dp on Robolectric's default 320x470 dp screen, `robolectric.properties` has no qualifiers). Tests without `@Config(qualifiers = "w411dp-h2400dp")` (in `MenuScreenTest`: `loadingShowsIndicator`, `errorShowsMessageAndRetryCallsBack`, `emptyShowsUnavailableTextWithoutCallToAction`, `stepperButtonsCallBackWithBurgerId`, `minusDisabledAtZeroAndPlusDisabledAtTen`, `placeOrderButtonDisabledWhenEmptyOrPlacingAndEnabledOtherwise`, `confirmationShowsServerTotalInWholeShekels`, `placeErrorShowsMessageAndRetryAndKeepsQuantities`, `noErrorOrRetryWhenNoPlaceError`; in `BurgerAppTest`: `startsOnMenuWithTwoLabelledTabsAndSwitchesBetweenThem`, `ordersReloadEachTimeTabOpensButMenuLoadsOnce`) may then find the first card's name or stepper outside the visible `LazyColumn` area. If such a test fails only for that reason, the one allowed change is to add `@Config(qualifiers = "w411dp-h2400dp")` (already used in these classes) to that test; no assertion is changed, and each such change is listed in the dev REPORT by file and test name.
+- New test in `MenuImageTest`: the `IMAGE_PLACEHOLDER_TAG` node is square (its bounds have equal width and height) and not wider than `Sizes.imageMaxSize`, once with the class's existing `@Config(qualifiers = "w411dp-h2400dp")` (345 dp available, so capped: 320 x 320) and once with a method-level `@Config(qualifiers = "w320dp-h2400dp")` (254 dp available, so 254 x 254). The `ContentScale.Fit` choice is checked by cto review (it is not exposed in semantics); the whole image being visible is checked by qa on the API 37 emulator.
+
+AA4. Platform: no change to permissions, network security config, `targetSdk` or `compileSdk`; the change is layout only, so no Android 37 behavior change applies.
+
 ## Alternatives Considered
 - **Image loading**
   - **Coil 3.6.3 (chosen).** Pros: Kotlin/Compose-first, small API (`AsyncImage`), OkHttp-based, has a test artifact with a fake engine for Robolectric; compatible with the pinned Compose 1.12.x and `android-37.0`. Cons: one version behind latest; OkHttp resolved to a newer major than Coil compiled against (verified by the card's build and the emulator run).
@@ -86,3 +106,12 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 - "Coil 3.6.3: confirmed."
 - "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009." (answers 2 and 3: accepted).
 - "imagePath: optional, so main never has broken Android tests. Clients show the placeholder when it's missing." Sections 2, 5 and 6 were changed accordingly before acceptance.
+
+## Decision requested from owner (Amendment A, 2026-12-09)
+1. Accept the Android change: `Sizes.imageMaxSize` 320 dp replacing `imageHeight`, a centered square box (`widthIn(max).fillMaxWidth().aspectRatio(1f)`), `ContentScale.Fit` instead of `Crop`, one new JVM test for the square, capped box, and no existing assertion changed?
+2. Pre-approve the only allowed change to existing Android tests: adding `@Config(qualifiers = "w411dp-h2400dp")` to a test that fails only because the taller card pushes its nodes off Robolectric's default 320x470 dp screen (each listed in the dev REPORT)?
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim):
+- On 1: "6. Accepted, with the new square-box test."
+- On 2: "7. Approved as described. Every changed test is listed in the report."
+- "ADR 0009, 0010, 0011 and 0012 amendments accepted."
