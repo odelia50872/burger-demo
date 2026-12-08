@@ -1,6 +1,7 @@
 # Burger Demo design reference
 
 Status: Current (initial values from ADR 0010, accepted by the owner on 2026-12-08)
+Pending: Proposed change P1 (square, uncropped burger image box; ADR 0010 Amendment A, Proposed), see the section at the end. The values in sections 4 and 5.4 stay in force until the owner accepts it.
 Spec: docs/specs/0002-visual-polish.md
 Decided in: docs/decisions/0010-design-reference.md; client implementation in docs/decisions/0011-web-visual-polish.md (web) and docs/decisions/0012-android-visual-polish.md (Android); disabled state while sending in docs/decisions/0013-disabled-controls-while-sending.md
 
@@ -145,3 +146,15 @@ Embedding:
 No UI text changes except:
 - the header "Burger Demo" on every screen (Android: existing `app_name` resource);
 - the Place order button label `Sending…` (U+2026) while an order is sent (Android string resource `placing_order`).
+
+## Proposed change P1 (2026-12-09): square, uncropped burger image box
+Status: Proposed (ADR 0010 Amendment A; client details in ADR 0011 Amendment A and ADR 0012 Amendment A; image files in ADR 0009 Amendment C). Not in force until the owner accepts it; then sections 4 and 5.4 are replaced as below and this section is removed.
+
+Section 4, table: the row `Size | imageHeight | 160` is replaced by `Size | imageMaxSize | 320` (web `--size-image-max-size`, Android `Sizes.imageMaxSize`).
+
+Section 5.4, first bullet, is replaced by:
+- Square box (aspect ratio 1:1): width = card content width, at most `imageMaxSize`; height = width; centered horizontally in the card; radius `radiusImage`, margin below `m`.
+- The whole image is visible: it is scaled to fit inside the box without cropping (web `object-fit: contain`, Android `ContentScale.Fit`), centered. The image files are 800x800 (ADR 0009), so they fill the box; any free space shows the `placeholder` color.
+- Resulting sizes: web 320 x 320 in the 720 px column; 360 dp phone 294 x 294; 411 dp phone 320 x 320.
+
+All other rules of section 5.4 (placeholder box behind the image, alt text / content description, independence of name, price and controls from the image state, no images on My orders) are unchanged.

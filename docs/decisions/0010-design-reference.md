@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
+Pending (Amendment A, square uncropped image box, Proposed): 2026-12-09, see the section "Amendment A". Until it is accepted, section 4 (`imageHeight`) and section 5 ("Burger image") stay in force.
 
 # 0010 Design reference: palette, typography, spacing, cards, header and tab icons
 
@@ -77,6 +78,33 @@ Line height 1.4 on web; Android uses the Material 3 defaults for the mapped styl
 ### 7. Text
 No UI text changes except the header "Burger Demo" (AC-S1) and the Place order button label while sending (ADR 0013). On Android the header reuses the existing `app_name` string resource.
 
+## Amendment A (2026-12-09): square box, whole image visible
+Status: Proposed
+
+Owner's request, 2026-12-09, relayed by ceo, verbatim (full text in ADR 0009 Amendment C): "ADR 0010: show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android."
+
+Facts (from the design reference and the merged clients, `main` @ ae56d6c):
+- Web card content width in the 720 px column: 720 - 2 x 16 (list padding `l`) - 2 x 16 (card padding `l`) - 2 x 1 (border) = **654 px**.
+- Android card content width: screen width - 66 dp. 360 dp phone: **294 dp**; the project emulator `Medium_Phone_API_37.0` (about 411 dp): **345 dp**; Robolectric's default test screen (320 dp): **254 dp**.
+- Today: `imageHeight` 160, full card width, center-crop (web `object-fit: cover` in `web/src/theme.css` `.burger-image img`; Android `ContentScale.Crop` in `ui/menu/BurgerImage.kt`).
+
+A1. Tokens (section 4): `imageHeight` 160 is **removed**; new size token **`imageMaxSize` 320** (web px = Android dp; web `--size-image-max-size`, Android `Sizes.imageMaxSize`). No other token changes; no new color.
+
+A2. Burger image (replaces the "Burger image" item of section 5):
+- The image box is **square (aspect ratio 1:1)**: its width is the card content width, capped at `imageMaxSize`; its height equals its width. It is **centered horizontally** in the card. Radius `radiusImage`, margin below `m`, background `placeholder` (unchanged).
+- The image is scaled to **fit inside the box without cropping** (web `object-fit: contain`; Android `ContentScale.Fit`), centered. With the 800x800 files (ADR 0009 Amendment C) it fills the box exactly; an image that is not square would show the `placeholder` color in the free space, and nothing is ever cut off.
+- Resulting box size: web 320 x 320 (654 px available, capped); 360 dp phone 294 x 294; 411 dp emulator 320 x 320 (345 available, capped). Burger cards become up to 160 px/dp taller than today.
+- Everything else is unchanged: the placeholder box is always drawn behind the image and is what shows while loading, on failure and without `imagePath`; alt text / content description = burger name; name, description, price and quantity controls never depend on the image state; burger card order image, name, description, price, quantity row; no images on My orders; same rules on web and Android.
+
+A3. `docs/design/design-reference.md` gets the same change in sections 4 and 5.4 after acceptance; until then it carries the proposal as "Proposed change P1" with the current values still in force.
+
+Alternatives for Amendment A (box size; the 1:1 ratio and "whole image visible" are the owner's):
+- **Card content width capped at 320, centered (recommended).** Pros: fills a small phone (294 dp) edge to edge; on web and wider phones the image stays a reasonable size; one rule for both clients. Cons: on web the 320 px image leaves about 167 px of card on each side.
+- **Capped at 320, aligned left.** Pros: lines up with the left-aligned text. Cons: unbalanced on web (334 px empty on the right).
+- **Full card width, no cap.** Pros: simplest rule, biggest image. Cons: 654 x 654 px on web, so each burger card is about 900 px tall and only about one burger fits on a laptop screen.
+- **Fixed 240 x 240.** Pros: compact menu. Cons: does not fill a 360 dp phone (54 dp gap), smaller pictures everywhere.
+- **Square thumbnail left of the text.** Pros: compact. Cons: on a 360 dp phone the text and stepper share about 150 dp; changes the element order (AC-S5).
+
 ## Alternatives Considered
 - **Where the reference lives**
   - **Separate document `docs/design/design-reference.md`, structure and initial values fixed by this ADR (chosen).** Pros: one living source both clients and reviewers check; ADR stays a record of the decision. Cons: a new docs folder not in Project Config; the initial values appear in both this ADR and the document (the document wins after acceptance).
@@ -115,3 +143,6 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 - On 3: "Web content column centered, up to 720 px, header full width: OK."
 - "3 cards, with the design reference in the design PR: OK." `docs/design/design-reference.md` is written on branch `0002-visual-polish-design` and reaches `main` in the design PR (section 1).
 - "New folders in Project Config: skip for now." `docs/design/` is not added to the Project Config layout table (Consequences).
+
+## Decision requested from owner (Amendment A, 2026-12-09)
+1. Accept the square box: width = card content width capped at `imageMaxSize` 320 (new token, replacing `imageHeight` 160), height = width, centered, image scaled to fit with nothing cropped (web `object-fit: contain`, Android `ContentScale.Fit`)? Alternatives: left-aligned, no cap, fixed 240, or thumbnail left of the text (see "Alternatives for Amendment A").

@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
+Pending (Amendment A, square uncropped image box, Proposed): 2026-12-09, see the section "Amendment A". Until it is accepted, section 3 stays in force as written.
 
 # 0011 Web: theme stylesheet, tab icons, burger images and placeholder
 
@@ -39,6 +40,23 @@ The web client (Vite 8, React 19, TypeScript, ADR 0008) has no stylesheet and no
 - Existing fixtures in `web/src/test/fixtures.ts` get `imagePath` (one fixture item may omit it for the missing case); all existing tests keep passing (AC-X2).
 - jsdom does not apply CSS, so colors, sizes and disabled appearance are checked by cto review against the design reference and by qa in Chrome (AC-S3, AC-S5, AC-Q5).
 
+## Amendment A (2026-12-09): square box, whole image visible
+Status: Proposed
+
+Follows ADR 0010 Amendment A (Proposed) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
+
+Facts in `web/` on `main` @ ae56d6c: `web/src/theme.css` defines `--size-image-height: 160px`; `.burger-image` has `width: 100%; height: var(--size-image-height)`; `.burger-image img` has `width: 100%; height: 100%; object-fit: cover`. No `.tsx` file and no test references the height, `object-fit` or `--size-image-height` (jsdom applies no CSS).
+
+WA1. `web/src/theme.css` only:
+- `--size-image-height: 160px` is replaced by `--size-image-max-size: 320px` (token `imageMaxSize`).
+- `.burger-image`: `width: 100%; max-width: var(--size-image-max-size); aspect-ratio: 1 / 1;` and `margin: 0 auto var(--space-m);` (centered, margin below `m`); the `height` declaration is removed; `position`, `box-sizing`, `overflow: hidden`, `border-radius` and `background` stay. `aspect-ratio` is supported by the target browser (latest desktop Chrome, AC-X3).
+- `.burger-image img`: `object-fit: contain` instead of `cover` (`width: 100%; height: 100%; display: block` stay; `contain` centers the image by default).
+- `.burger-image img.is-loading { opacity: 0 }` is unchanged.
+
+WA2. No change to `BurgerImage.tsx`, `MenuPage.tsx`, `client.ts`, `types.ts`, `vite.config.ts` or any test file. The box element, its class, the `is-loading` behaviour, the missing-`imagePath` branch and the alt text stay as in section 3.
+
+WA3. Tests: **no existing web test changes**, and none needs to: `web/src/visualPolish.test.tsx` checks only the presence of `.burger-image`, the `img`, its `alt`/`src` and the `is-loading` class. No new automated test: jsdom does not apply CSS, so the square box, the 320 cap and `contain` are checked by cto review of `theme.css` against the design reference and by qa in Chrome (same rule as section 4).
+
 ## Alternatives Considered
 - **Icons**
   - **Inline SVG with the vendored Material Symbols path (chosen).** Pros: no dependency; same glyph as Android; `currentColor` theming; trivial to test. Cons: two path strings copied by hand (provenance recorded in `docs/assets/LICENSES.md`).
@@ -72,3 +90,6 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 - "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009." (answers 1 and 2: accepted).
 - "imagePath: optional, so main never has broken Android tests. Clients show the placeholder when it's missing." Section 3 and the tests in section 4 were changed accordingly before acceptance.
 - "Web content column centered, up to 720 px, header full width: OK." (ADR 0010 section 5, implemented in `theme.css`).
+
+## Decision requested from owner (Amendment A, 2026-12-09)
+1. Accept the web change in `theme.css` only (`--size-image-max-size: 320px`, `aspect-ratio: 1 / 1`, centered, `object-fit: contain`), with no change to components or tests and the square box verified by review and qa in Chrome?
