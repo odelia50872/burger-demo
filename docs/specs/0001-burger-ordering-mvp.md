@@ -1,6 +1,7 @@
 Status: Approved
 Approved-by: owner, 2026-12-07, relayed by ceo: "Have the pm set Status: Approved. Spec 0001 approved."
 Amended: owner, 2026-12-07, relayed by ceo: "Spec alignment: yes, have the pm add the duplicate-burger rule and the UI wording to the spec."
+Superseded in part by spec 0002 (docs/specs/0002-visual-polish.md) for AC-M6 ("text only") and the Out of Scope item "Images of burgers", owner, relayed by ceo, 2026-12-08: "Yes, formally amend spec 0001: add a line under its status saying it is superseded in part by spec 0002 ("text only" and "Images of burgers" out of scope)."
 
 # 0001 Burger Ordering MVP
 

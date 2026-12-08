@@ -1,0 +1,115 @@
+Status: Approved
+Approved-by: owner, 2026-12-08, relayed by ceo: "Have the pm add these answers and set Status: Approved. Spec 0002 approved."
+
+# 0002 Visual Polish
+
+## Goal
+Give the web and Android clients a more polished, consistent look (burger images served with the menu, tab icons, shared colors, spacing and typography, an app-name header, nicer cards) and disable the quantity buttons and the Place order button while an order is being sent, without changing the order flow, the layout, the order API or the total calculation.
+
+## User Stories
+1. As a customer, I want to see a picture of each burger on the menu, so that I can choose more easily.
+2. As a demo audience member, I want the web and Android menus to show the same burger pictures, so that both clients are seen to be consistent against one backend.
+3. As a customer, I want the Menu and My orders tabs to have icons, so that I can recognise them at a glance.
+4. As a customer, I want a consistent, tidy look with a header showing the app name and clear cards for burgers and orders, so that the app feels finished.
+5. As a customer, I want the quantity buttons and the Place order button to be disabled while my order is being sent, so that I cannot change or resend the order while it is in flight.
+6. As the owner, I want every image, icon and font to have a recorded source and free license, so that the repository has no licensing risk.
+
+## Acceptance Criteria
+
+### Burger images (backend and contract)
+- AC-I1: Each of the 5 seeded burgers has exactly one image, and `GET /api/v1/menu` returns, for each menu item, a field named `imagePath` (a relative path, for example `/images/classic.webp`) in addition to the existing fields (id, name, description, price).
+- AC-I2: The backend serves the image files as static files from `backend/public/images/`; requesting each burger's `imagePath` on the backend's base address returns HTTP 200 with an image content type (`image/webp` or `image/jpeg`).
+- AC-I3: Seeding twice still yields exactly 5 burgers, each with its `imagePath` (extends AC-M3); running the seed against a database that already contains the burgers without images updates the existing burgers with their `imagePath` (no fresh database needed).
+- AC-I4: Names, descriptions, prices, menu order, order placement, order list and totals returned by the API are unchanged from spec 0001: all existing 0001 backend criteria (AC-M1 to AC-M5, AC-O5, AC-O6, AC-O8, AC-O12, AC-R1) still pass unmodified.
+- AC-I5: `docs/assets/LICENSES.md` contains a table with the columns file, source URL, author and license, with one row for every image file, every icon source and every font used (system fonts: a row or note stating that no font files are bundled); a check shows that every image file in `backend/public/images/` has a row and every row has a non-empty source URL, author and license.
+- AC-I6: Every image has the license CC0, the Unsplash license or the Pexels license. No CC-BY image and no AI-generated image is present.
+- AC-I7: Image files are WebP or JPEG, at most 200 KB each, about 800x600 pixels, and located in `backend/public/images/`.
+- AC-I8: The 5 images (with their source links) are proposed by the team and approved by the owner at Gate 2 before they are committed as final.
+- AC-I9: `contracts/openapi.yaml` contains the `imagePath` field on menu items and the static image route; no caching requirements are defined.
+
+### Burger images (web and Android)
+- AC-V1: The menu screen on web and on Android shows, for each burger, its image next to or above its name, description and price. Each client builds the full image URL from its own base address plus the `imagePath` returned by the server (web via its current setup, Android via `10.0.2.2:3000`); the client contains no hard-coded burger image mapping.
+- AC-V2: Web and Android show the same image for the same burger (verified manually by qa on the emulator and in Chrome, per ADR 0002).
+- AC-V3: While an image is loading, and if it fails to load, a neutral placeholder box is shown in place of the image, and the burger's name, description, price and quantity controls still show and remain usable.
+- AC-V4: Menu loading, error (AC-M9) and empty-menu (AC-M10) behavior are unchanged from spec 0001.
+- AC-V5: AC-M6's "text only (no images)" is superseded for the menu screen by this spec: menu entries show images. My orders remains text only (no images).
+- AC-V6: The alt text of each burger image (web) and its content description (Android) equals the burger's name. No other accessibility requirement is added by this spec.
+
+### Navigation icons
+- AC-T1: On web and on Android, the Menu tab shows a Material restaurant icon and the My orders tab shows a Material receipt icon, each together with its text label.
+- AC-T2: The tab labels remain exactly "Menu" and "My orders" (AC-N2) and the two icons are different from each other.
+- AC-T3: Navigation between the two screens works as before (AC-N1).
+- AC-T4: The icon sources and licenses are recorded in `docs/assets/LICENSES.md` per AC-I5.
+
+### Visual style
+- AC-S1: Both clients show a header with the text "Burger Demo" (text only, no logo) on every screen.
+- AC-S2: Each client defines its colors, spacing and typography in one central place (a web theme/stylesheet variables file; an Android theme), and screens use these definitions rather than per-screen literals. (Testable by inspection: no color, font or spacing literals in screen code outside the central definition.)
+- AC-S3: The color palette is the same on web and Android (the same named colors with the same values). The brand color is a warm orange; the exact palette is proposed by the cto and recorded in one design reference document, defined in an ADR.
+- AC-S4: Each burger on the menu and each order on My orders is displayed as a card (a visually grouped container with padding and a border or elevation).
+- AC-S5: The layout and flow are unchanged from spec 0001: same two screens, same elements on each (name, description, price, quantity controls and place-order button on Menu; items, total and status on My orders), same order of elements on each screen, apart from the additions in this spec (image, tab icons, header).
+- AC-S6: All UI text, including every label, message and wording defined in spec 0001 (AC-M7, AC-M10, AC-O13, AC-O14, AC-R4, AC-R8, AC-N2, AC-E1), is unchanged, except the Place order button label while sending (AC-Q6) and the new header text (AC-S1).
+- AC-S7: Both clients use system fonts only; no font is downloaded or bundled.
+- AC-S8: Styling is static only: no animations or transitions are required or added.
+- AC-S9: Exactly one design reference document defines the palette, typography, spacing and card style that both clients implement (defined by the cto in an ADR).
+
+### Disabled controls while sending
+- AC-Q1: From the moment the place-order request is sent until it completes (success or failure), the + and - quantity buttons of every burger on the menu screen are disabled on web and on Android: a click or tap on them does not change any quantity.
+- AC-Q2: After the request completes, successfully or not, the quantity buttons are enabled again (subject to AC-O2: the maximum of 10 and minimum of 0 still apply).
+- AC-Q3: While sending, the composition is not changed by the quantity buttons, and on failure the composition is kept (AC-O10) and on success it is cleared (AC-O9).
+- AC-Q4: While sending, the Place order button is disabled and the place-order action cannot be triggered a second time (AC-O11, unchanged).
+- AC-Q5: Disabled buttons are visibly distinguishable from enabled ones.
+- AC-Q6: While the order is being sent, the Place order button shows the label "Sending..." (with the ellipsis character as written by the owner: "Sending…"); after completion it shows its original label again.
+
+### Cross-cutting
+- AC-X1: No change to the order flow, order API behavior (status codes, validation, errors) or total calculation; the only API change is the added `imagePath` on each menu item and the static image route, and `contracts/openapi.yaml` is updated by the cto accordingly.
+- AC-X2: Existing backend, web and Android tests from spec 0001 still pass; new tests cover AC-I1 to AC-I4 (backend), and the client criteria AC-V1, AC-V3, AC-V6, AC-T1, AC-S1, AC-S4 and AC-Q1 to AC-Q4 and AC-Q6 on web and on Android (on Android on the JVM per ADR 0002); AC-V2, AC-S3 and AC-S5 are verified manually by qa.
+- AC-X3: All UI text remains in English; the web client works in the latest desktop Chrome and the Android client targets the minSdk from ADR 0001 (as AC-X5 of 0001).
+- AC-X4: Work is planned as at most 4 cards: (1) backend and contract: images, provenance, menu field; (2) shared design reference and ADRs; (3) web; (4) Android. Web and Android can run in parallel after the backend/contract card.
+- AC-X5: New libraries (for example Coil on Android, an icon package on web) are allowed; each is decided by the cto in an ADR approved by the owner.
+
+## Out of Scope
+- Any change to the order flow, order API, validation, error handling or total calculation (other than the `imagePath` on menu items and the static image route).
+- Images for anything other than the 5 burgers (no images on My orders, no hero or background images, no logo).
+- Image upload, admin screens, or any way to change images at runtime.
+- New screens, new navigation destinations or layout changes.
+- Dark mode, theme switching, animations and transitions.
+- Mobile web / responsive requirements.
+- Accessibility requirements beyond AC-V6.
+- Localization.
+- Changes to seeded names, descriptions, prices or the number of burgers.
+- Image optimisation pipelines, CDN, caching requirements.
+- Web fonts and font downloads.
+
+## Assumptions
+The owner confirmed assumptions A1 to A10 as OK on 2026-12-08 ("Assumptions A1-A10: all OK"), with the clarification on A2 given below.
+- ASSUMPTION: A1: "Images come from the server with the menu" means the menu response carries a reference to each burger's image, so both clients show the same image from one source. The mechanism is decided: static files served by the backend, referenced by a relative `imagePath`.
+- ASSUMPTION: A2: Adding an image reference field to menu items, and serving the image files, is the only API change. Owner: "yes, adding the image field and serving the image files is allowed. The order flow, the order API and the total calculation must not change."
+- ASSUMPTION: A3: Spec 0001 remains Approved; where 0002 supersedes a 0001 criterion (AC-M6 "text only", Out of Scope "Images of burgers") this is stated in AC-V5 and, at the owner's instruction, by a line under the status of spec 0001.
+- ASSUMPTION: A4: Exactly one image per burger; the same image is used on web and Android (no per-platform variants).
+- ASSUMPTION: A5: The "quantity buttons" are the per-burger + and - buttons on the Menu screen of each client.
+- ASSUMPTION: A6: "Same layout and flow as today" means no element is added, removed or reordered other than the image, tab icons and app-name header.
+- ASSUMPTION: A7: A device or browser running locally against the local backend is the only environment (as in spec 0001, AC-X6 and Out of Scope "Hosted deployment"), so image URLs are built from each client's own base address.
+- ASSUMPTION: A8: "Images we create" is superseded by the owner's rule (answer 7): only CC0, Unsplash or Pexels licensed images; no AI-generated images.
+- ASSUMPTION: A9: Existing ADRs 0001 to 0008 stay as they are; decisions on image loading in the clients, the design reference and palette, and new libraries need new or amended ADRs written by the cto and approved by the owner.
+- ASSUMPTION: A10: The Android emulator and Chrome are used for manual verification, as in spec 0001.
+
+## Open Questions
+None. Questions 1 to 18 were answered by the owner on 2026-12-08 (relayed by ceo) and are recorded as follows:
+1. Resolved: static files served by the backend (AC-I2).
+2. Resolved: a relative path in a field named `imagePath`; each client builds the full URL from its own base address (AC-I1, AC-V1).
+3. Resolved: the field and the static image route are added to the contract; no caching requirements (AC-I9).
+4. Resolved: the seed updates existing burgers with their image (AC-I3).
+5. Resolved: a neutral placeholder box while loading or on failure; name and details still show (AC-V3).
+6. Resolved: alt text equals the burger name; other accessibility stays out of scope (AC-V6).
+7. Resolved: CC0, Unsplash or Pexels license only; no CC-BY, no AI-generated images; the team proposes 5 images with source links and the owner approves them at Gate 2 (AC-I6, AC-I8).
+8. Resolved: `docs/assets/LICENSES.md`, a table with file, source URL, author and license; also covers icons and fonts (AC-I5).
+9. Resolved: `backend/public/images/`, WebP or JPEG, at most 200 KB each, about 800x600 (AC-I7).
+10. Resolved: "Burger Demo", text only (AC-S1).
+11. Resolved: one design reference document, defined by the cto in an ADR (AC-S9).
+12. Resolved: same color values on both clients; brand color a warm orange, exact palette proposed by the cto; system fonts only, no font downloads (AC-S3, AC-S7).
+13. Resolved: disable + and - and the Place order button; the button shows "Sending…" while sending (AC-Q1, AC-Q4, AC-Q6).
+14. Resolved: Material icons on both clients; Menu: restaurant icon; My orders: receipt icon; images only on the menu (AC-T1, AC-V5).
+15. Resolved: new libraries allowed, each decided by the cto in an ADR (AC-X5).
+16. Resolved: static styling only, no animations (AC-S8).
+17. Resolved: spec 0001 is formally amended with a line under its status saying it is superseded in part by spec 0002.
+18. Resolved: the 4-card split is OK (AC-X4).
