@@ -1,6 +1,7 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
 Amended: owner, 2026-12-08, relayed by ceo: "Keep Total and Status labels, record them in the ADRs"
+Amended: section 1 (structure: `ui.theme` package, image URL helper) by ADR 0012 sections 2 and 3, and section 3 (disabled controls and "Sending…" while sending) by ADR 0013; owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 
 # 0004 Android app architecture and navigation
 
