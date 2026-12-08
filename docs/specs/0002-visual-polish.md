@@ -2,6 +2,7 @@ Status: Approved
 Approved-by: owner, 2026-12-08, relayed by ceo: "Have the pm add these answers and set Status: Approved. Spec 0002 approved."
 Amended: owner, 2026-12-08, relayed by ceo: "\"Sending…\" with a single ellipsis character: confirmed. Have the pm correct AC-Q6 to match."
 Amended: owner, 2026-12-08, relayed by ceo: "Yes, have the pm amend AC-V1 and AC-V3 so a missing imagePath shows the placeholder, matching the ADRs."
+Amended: owner, 2026-12-08, relayed by ceo: "Yes, have the pm reword AC-I4 to match my rule on imagePath test updates."
 
 # 0002 Visual Polish
 
@@ -22,7 +23,7 @@ Give the web and Android clients a more polished, consistent look (burger images
 - AC-I1: Each of the 5 seeded burgers has exactly one image, and `GET /api/v1/menu` returns, for each menu item, a field named `imagePath` (a relative path, for example `/images/classic.webp`) in addition to the existing fields (id, name, description, price).
 - AC-I2: The backend serves the image files as static files from `backend/public/images/`; requesting each burger's `imagePath` on the backend's base address returns HTTP 200 with an image content type (`image/webp` or `image/jpeg`).
 - AC-I3: Seeding twice still yields exactly 5 burgers, each with its `imagePath` (extends AC-M3); running the seed against a database that already contains the burgers without images updates the existing burgers with their `imagePath` (no fresh database needed).
-- AC-I4: Names, descriptions, prices, menu order, order placement, order list and totals returned by the API are unchanged from spec 0001: all existing 0001 backend criteria (AC-M1 to AC-M5, AC-O5, AC-O6, AC-O8, AC-O12, AC-R1) still pass unmodified.
+- AC-I4: Names, descriptions, prices, menu order, order placement, order list and totals returned by the API are unchanged from spec 0001: all existing 0001 backend criteria (AC-M1 to AC-M5, AC-O5, AC-O6, AC-O8, AC-O12, AC-R1) still pass. An existing test may be changed only to add the new imagePath to its expected values (nothing else in the test), and each such change is listed in the dev REPORT by file and test name.
 - AC-I5: `docs/assets/LICENSES.md` contains a table with the columns file, source URL, author and license, with one row for every image file, every icon source and every font used (system fonts: a row or note stating that no font files are bundled); a check shows that every image file in `backend/public/images/` has a row and every row has a non-empty source URL, author and license.
 - AC-I6: Every image has the license CC0, the Unsplash license or the Pexels license. No CC-BY image and no AI-generated image is present.
 - AC-I7: Image files are WebP or JPEG, at most 200 KB each, about 800x600 pixels, and located in `backend/public/images/`.
