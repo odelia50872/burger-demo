@@ -1,5 +1,6 @@
 Status: Approved
 Approved-by: owner, 2026-12-08, relayed by ceo: "Have the pm add these answers and set Status: Approved. Spec 0002 approved."
+Amended: owner, 2026-12-08, relayed by ceo: "\"Sending…\" with a single ellipsis character: confirmed. Have the pm correct AC-Q6 to match."
 
 # 0002 Visual Polish
 
@@ -58,7 +59,7 @@ Give the web and Android clients a more polished, consistent look (burger images
 - AC-Q3: While sending, the composition is not changed by the quantity buttons, and on failure the composition is kept (AC-O10) and on success it is cleared (AC-O9).
 - AC-Q4: While sending, the Place order button is disabled and the place-order action cannot be triggered a second time (AC-O11, unchanged).
 - AC-Q5: Disabled buttons are visibly distinguishable from enabled ones.
-- AC-Q6: While the order is being sent, the Place order button shows the label "Sending..." (with the ellipsis character as written by the owner: "Sending…"); after completion it shows its original label again.
+- AC-Q6: While the order is being sent, the Place order button shows the label "Sending…"; after completion it shows its original label again.
 
 ### Cross-cutting
 - AC-X1: No change to the order flow, order API behavior (status codes, validation, errors) or total calculation; the only API change is the added `imagePath` on each menu item and the static image route, and `contracts/openapi.yaml` is updated by the cto accordingly.
