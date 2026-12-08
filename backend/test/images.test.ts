@@ -13,6 +13,21 @@ const IMAGE_LICENSES = ["CC0", "Unsplash License", "Pexels License", OWNER_LICEN
 
 const imageFiles = () => readdirSync(IMAGES_DIR).sort();
 
+const SIDE = 800;
+
+const jpegSize = (file: string) => {
+  const data = readFileSync(new URL(file, IMAGES_DIR));
+  let offset = 2;
+  while (offset + 9 < data.length) {
+    const marker = data[offset + 1]!;
+    if (marker === 0xc0 || marker === 0xc2) {
+      return { height: data.readUInt16BE(offset + 5), width: data.readUInt16BE(offset + 7) };
+    }
+    offset += 2 + data.readUInt16BE(offset + 2);
+  }
+  throw new Error(`no SOF marker in ${file}`);
+};
+
 const licenseRows = () =>
   readFileSync(LICENSES, "utf8")
     .split("\n")
@@ -97,6 +112,12 @@ describe("image provenance", () => {
     for (const file of imageFiles()) {
       expect(statSync(new URL(file, IMAGES_DIR)).size).toBeLessThanOrEqual(MAX_BYTES);
       expect(readFileSync(new URL(file, IMAGES_DIR)).subarray(0, 3).toString("hex")).toBe("ffd8ff");
+    }
+  });
+
+  it("AC-I7: every image is exactly 800x800 (JPEG SOF0/SOF2)", () => {
+    for (const file of imageFiles()) {
+      expect(jpegSize(file), file).toEqual({ width: SIDE, height: SIDE });
     }
   });
 
