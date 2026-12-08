@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0001 and 0002 accepted."
+Amended: section 2 (version table: Coil 3.6.3) by ADR 0012 section 1; owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 
 # 0001 Android client stack, model generation and build
 

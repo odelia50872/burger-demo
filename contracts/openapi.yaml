@@ -1,11 +1,13 @@
 openapi: 3.1.0
 info:
   title: Burger Demo API
-  version: 0.2.0
+  version: 0.3.0
   description: |
-    REST API for the Burger Demo ordering app (spec docs/specs/0001-burger-ordering-mvp.md).
+    REST API for the Burger Demo ordering app (specs docs/specs/0001-burger-ordering-mvp.md and
+    docs/specs/0002-visual-polish.md).
     All money values are integers in agorot (ILS). Collections are returned as bare JSON arrays.
     Every non-2xx response uses the Error schema (Fastify's default error shape, ADR 0006).
+    Burger images are static files on the server's origin at /images/{fileName}, not under /api/v1 (ADR 0009).
 servers:
   - url: /api/v1
 paths:
@@ -50,24 +52,72 @@ paths:
                   name: Classic Burger
                   description: beef patty, lettuce, tomato, house sauce
                   price: 4200
+                  imagePath: /images/classic.jpg
                 - id: double
                   name: Double Burger
                   description: two beef patties, pickles, onion
                   price: 5800
+                  imagePath: /images/double.jpg
                 - id: spicy
                   name: Spicy Burger
                   description: beef patty, jalapeños, spicy mayo
                   price: 4800
+                  imagePath: /images/spicy.jpg
                 - id: mushroom
                   name: Mushroom Burger
                   description: beef patty, sautéed mushrooms, onion
                   price: 5000
+                  imagePath: /images/mushroom.jpg
                 - id: veggie
                   name: Veggie Burger
                   description: plant-based patty, lettuce, tomato
                   price: 4400
+                  imagePath: /images/veggie.jpg
         "500":
           $ref: "#/components/responses/InternalError"
+  /images/{fileName}:
+    servers:
+      - url: /
+        description: Server origin; static images are not under /api/v1
+    get:
+      operationId: getBurgerImage
+      security: []
+      x-internal: true
+      summary: Static burger image file (referenced by MenuItem.imagePath)
+      description: |
+        Served as a static file from backend/public/images/ (ADR 0009). Not part of the versioned JSON API.
+        Marked x-internal so that generated clients (Android DefaultApi) do not include it.
+      parameters:
+        - name: fileName
+          in: path
+          required: true
+          description: Image file name, e.g. classic.jpg
+          schema:
+            type: string
+            pattern: ^[a-z0-9-]+\.(jpg|webp)$
+            example: classic.jpg
+      responses:
+        "200":
+          description: The image file
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No image with this file name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                statusCode: 404
+                error: Not Found
+                message: Route GET:/images/unknown.jpg not found
   /orders:
     post:
       operationId: createOrder
@@ -209,6 +259,13 @@ components:
           minimum: 0
           description: Price in agorot
           example: 4200
+        imagePath:
+          type: string
+          pattern: ^/images/[a-z0-9-]+\.(jpg|webp)$
+          description: |
+            Path of the burger image on the server's origin (not under /api/v1); clients resolve it against
+            their own server address. When it is missing, clients show the image placeholder (ADR 0009).
+          example: /images/classic.jpg
     CreateOrderItem:
       type: object
       required: [burgerId, quantity]

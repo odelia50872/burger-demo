@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
+Amended: sections 1 and 2 (static route `/images/{fileName}`, optional `MenuItem.imagePath`) by ADR 0009 sections 1 and 4; owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 
 # 0006 API shape, request validation and error format
 
