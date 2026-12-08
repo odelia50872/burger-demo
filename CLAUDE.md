@@ -54,6 +54,7 @@ Agent files are generic. Everything project-specific lives in **Project Config**
 | Android: unit and Compose tests (JVM) | `android/gradlew -p android :app:testDebugUnitTest` |
 | Android: start emulator (manual) | `"$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0` |
 | Android: install on running emulator | `android/gradlew -p android :app:installDebug` |
+| Android: grant local network permission (after each install, ADR 0003) | `"$ANDROID_HOME/platform-tools/adb" shell pm grant com.burgerdemo.app android.permission.ACCESS_LOCAL_NETWORK` |
 | Android: launch app | `"$ANDROID_HOME/platform-tools/adb" shell am start -n com.burgerdemo.app/.MainActivity` |
 
 Android commands run from the repository root in Git Bash and require `JAVA_HOME` (the JDK from ADR 0001) and `ANDROID_HOME` (the Android SDK).
