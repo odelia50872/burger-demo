@@ -29,7 +29,7 @@ describe("menu", () => {
     const items = (await getMenu()).json();
 
     for (const item of items) {
-      expect(Object.keys(item).sort()).toEqual(["description", "id", "name", "price"]);
+      expect(Object.keys(item).sort()).toEqual(["description", "id", "imagePath", "name", "price"]);
       expect(typeof item.id).toBe("string");
       expect(typeof item.name).toBe("string");
       expect(typeof item.description).toBe("string");
@@ -81,11 +81,11 @@ describe("menu", () => {
     await seedMenu();
 
     expect((await getMenu()).json()).toEqual([
-      { id: "classic", name: "Classic Burger", description: "beef patty, lettuce, tomato, house sauce", price: 4200 },
-      { id: "double", name: "Double Burger", description: "two beef patties, pickles, onion", price: 5800 },
-      { id: "spicy", name: "Spicy Burger", description: "beef patty, jalapeños, spicy mayo", price: 4800 },
-      { id: "mushroom", name: "Mushroom Burger", description: "beef patty, sautéed mushrooms, onion", price: 5000 },
-      { id: "veggie", name: "Veggie Burger", description: "plant-based patty, lettuce, tomato", price: 4400 },
+      { id: "classic", name: "Classic Burger", description: "beef patty, lettuce, tomato, house sauce", price: 4200, imagePath: "/images/classic.jpg" },
+      { id: "double", name: "Double Burger", description: "two beef patties, pickles, onion", price: 5800, imagePath: "/images/double.jpg" },
+      { id: "spicy", name: "Spicy Burger", description: "beef patty, jalapeños, spicy mayo", price: 4800, imagePath: "/images/spicy.jpg" },
+      { id: "mushroom", name: "Mushroom Burger", description: "beef patty, sautéed mushrooms, onion", price: 5000, imagePath: "/images/mushroom.jpg" },
+      { id: "veggie", name: "Veggie Burger", description: "plant-based patty, lettuce, tomato", price: 4400, imagePath: "/images/veggie.jpg" },
     ]);
     expect(SEED_BURGERS.map((b) => b.position)).toEqual([1, 2, 3, 4, 5]);
   });

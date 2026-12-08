@@ -11,6 +11,7 @@
     "seed": "tsx --env-file=../.env src/seed.ts"
   },
   "dependencies": {
+    "@fastify/static": "^11.0.0",
     "fastify": "^5.0.0",
     "mongoose": "^8.0.0"
   },

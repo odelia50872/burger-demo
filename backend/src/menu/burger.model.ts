@@ -12,6 +12,7 @@ const burgerSchema = new mongoose.Schema(
       validate: Number.isInteger,
     },
     position: { type: Number, required: true, unique: true },
+    imagePath: { type: String },
   },
   { versionKey: false },
 );
