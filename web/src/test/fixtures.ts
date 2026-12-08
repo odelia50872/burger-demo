@@ -1,8 +1,8 @@
 import type { MenuItem, Order } from "../api/types";
 
 export const menu: MenuItem[] = [
-  { id: "classic", name: "Classic Burger", description: "beef patty, lettuce, tomato", price: 4200 },
-  { id: "veggie", name: "Veggie Burger", description: "plant patty, avocado", price: 3800 },
+  { id: "classic", name: "Classic Burger", description: "beef patty, lettuce, tomato", price: 4200, imagePath: "/images/classic.jpg" },
+  { id: "veggie", name: "Veggie Burger", description: "plant patty, avocado", price: 3800, imagePath: "/images/veggie.jpg" },
 ];
 
 export const orders: Order[] = [

@@ -17,11 +17,12 @@ export const useOrderComposition = () => {
   const inFlight = useRef(false);
 
   const change = useCallback((burgerId: string, delta: number) => {
+    if (inFlight.current) return;
     setQuantities((current) => ({
       ...current,
       [burgerId]: clamp((current[burgerId] ?? 0) + delta),
     }));
-    setPhase((current) => (current.status === "sending" ? current : { status: "idle" }));
+    setPhase({ status: "idle" });
   }, []);
 
   const items = useMemo(

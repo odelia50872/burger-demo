@@ -19,6 +19,8 @@ const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
   }
 };
 
+export const imageUrl = (imagePath: string) => imagePath;
+
 export const listMenu = () => requestJson<MenuItem[]>("/menu");
 
 export const listOrders = () => requestJson<Order[]>("/orders");

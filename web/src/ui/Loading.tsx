@@ -1,1 +1,1 @@
-export const Loading = () => <p role="status">Loading...</p>;
+export const Loading = () => <p className="message" role="status">Loading...</p>;

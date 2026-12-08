@@ -1,28 +1,32 @@
 import type { MenuItem } from "../api/types";
 import { formatPrice } from "../format";
 import { MAX_QUANTITY, type OrderComposition } from "./useOrderComposition";
+import { BurgerImage } from "./BurgerImage";
 import { ErrorMessage } from "../ui/ErrorMessage";
 
 type Props = { items: MenuItem[]; composition: OrderComposition };
 
 export const MenuPage = ({ items, composition }: Props) => {
   const { quantities, phase, canPlace, change, place } = composition;
-  if (items.length === 0) return <p>Menu is unavailable</p>;
+  const sending = phase.status === "sending";
+  if (items.length === 0) return <p className="message">Menu is unavailable</p>;
   return (
     <>
-      <ul>
+      <ul className="card-list">
         {items.map((item) => {
           const quantity = quantities[item.id] ?? 0;
           return (
-            <li key={item.id}>
+            <li key={item.id} className="card">
+              <BurgerImage item={item} />
               <h2>{item.name}</h2>
-              <p>{item.description}</p>
-              <p>{formatPrice(item.price)}</p>
-              <div role="group" aria-label={`Quantity of ${item.name}`}>
+              <p className="description">{item.description}</p>
+              <p className="price">{formatPrice(item.price)}</p>
+              <div className="quantity-row" role="group" aria-label={`Quantity of ${item.name}`}>
                 <button
                   type="button"
+                  className="button-quantity"
                   aria-label={`Remove one ${item.name}`}
-                  disabled={quantity === 0}
+                  disabled={sending || quantity === 0}
                   onClick={() => change(item.id, -1)}
                 >
                   -
@@ -30,8 +34,9 @@ export const MenuPage = ({ items, composition }: Props) => {
                 <output aria-label={`${item.name} quantity`}>{quantity}</output>
                 <button
                   type="button"
+                  className="button-quantity"
                   aria-label={`Add one ${item.name}`}
-                  disabled={quantity >= MAX_QUANTITY}
+                  disabled={sending || quantity >= MAX_QUANTITY}
                   onClick={() => change(item.id, 1)}
                 >
                   +
@@ -41,10 +46,16 @@ export const MenuPage = ({ items, composition }: Props) => {
           );
         })}
       </ul>
-      <button type="button" disabled={!canPlace} onClick={place}>
-        Place order
-      </button>
-      {phase.status === "placed" && <p role="status">Order placed. Total: {formatPrice(phase.total)}</p>}
+      <div className="actions">
+        <button type="button" className="button-primary" disabled={!canPlace} onClick={place}>
+          {sending ? "Sending…" : "Place order"}
+        </button>
+        {phase.status === "placed" && (
+          <p className="message" role="status">
+            Order placed. Total: {formatPrice(phase.total)}
+          </p>
+        )}
+      </div>
       {phase.status === "error" && <ErrorMessage onRetry={place} />}
     </>
   );
