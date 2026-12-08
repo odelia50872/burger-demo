@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
+Amended: owner, 2026-12-08, relayed by ceo: "Keep Total and Status labels, record them in the ADRs"
 
 # 0004 Android app architecture and navigation
 
@@ -32,7 +33,7 @@ User story 5 requires web and Android to behave the same, so the behavioural rul
 - **Quantity control**: per burger a minus / value / plus stepper, range 0..10; plus is disabled at 10, minus at 0 (AC-O1, AC-O2). No total is shown while composing (AC-O7).
 - **Place order** button is disabled when all quantities are 0 or while a request is in flight (`placing`), which covers AC-O3 and AC-O11. The request body contains only `burgerId` and `quantity` for items with quantity > 0 (AC-O4).
 - **On success**: quantities reset to 0 and a confirmation with the server's `total` is shown on the Menu screen (AC-O9), worded "Order placed. Total: ₪142" (the spec does not fix the wording; proposed identical on both clients). The confirmation disappears when the composition changes or a new order is placed.
-- **Labels**: tabs "Menu" and "My orders", button "Place order", error "Something went wrong" with button "Retry", empty texts "Menu is unavailable" and "No orders yet"; an order line reads "<name> x <quantity>".
+- **Labels**: tabs "Menu" and "My orders", button "Place order", error "Something went wrong" with button "Retry", empty texts "Menu is unavailable" and "No orders yet"; an order line reads "<name> x <quantity>"; on My orders an order total reads "Total: ₪<total>" (e.g. "Total: ₪142") and an order status reads "Status: <status>" (e.g. "Status: received").
 - **On failure**: the error message with Retry is shown and the composition is kept; Retry re-sends the same composition (AC-O10). No automatic retry.
 - **Composition survives switching tabs**: both ViewModels are scoped to the activity, so going to My orders and back keeps the quantities.
 - **My orders** reloads every time the tab is opened (a `LaunchedEffect` keyed on entering the screen calls `load()`), so an order placed on the same client appears at the top (AC-R3, AC-R7). No pull-to-refresh, no polling. Each order shows items (name x quantity), total and status; no date, no id (AC-R2).

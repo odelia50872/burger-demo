@@ -1,5 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-07, relayed by ceo: "ADRs 0003, 0004, 0005, 0006, 0007 and 0008 accepted."
+Amended: owner, 2026-12-08, relayed by ceo: "Keep Total and Status labels, record them in the ADRs"
 
 # 0008 Web client architecture, navigation and tests
 
@@ -29,7 +30,7 @@ Spec 0001 needs two screens (Menu with composition and placement, My orders) on 
 - "Place order" is disabled when all quantities are 0 or while the request is in flight (AC-O3, AC-O11). The body contains only `burgerId` and `quantity` for quantities > 0 (AC-O4).
 - On success: quantities reset to 0 and "Order placed. Total: ₪142" (server total) is shown on the Menu screen (AC-O9). On failure: the error message with Retry, composition kept; Retry re-sends (AC-O10).
 - `OrdersPage` loads orders on every mount, i.e. every time My orders is opened (AC-R3, AC-R7); items as "<name> x <quantity>", total and status; no date and no id (AC-R2).
-- Same texts as Android: "Something went wrong", "Retry", "Menu is unavailable", "No orders yet".
+- Same texts as Android: "Something went wrong", "Retry", "Menu is unavailable", "No orders yet"; on My orders an order total reads "Total: ₪<total>" (e.g. "Total: ₪142") and an order status reads "Status: <status>" (e.g. "Status: received").
 
 ### 4. Tests
 - `web/package.json` gets `"test": "vitest run"` so root `npm test` runs web tests, and devDependencies (latest on npm, checked with `npm view` on 2026-12-07; peer ranges match the installed React 19 and Vitest 5.1.2):
