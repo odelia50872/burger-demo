@@ -1,5 +1,6 @@
 package com.burgerdemo.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,7 @@ fun ErrorContent(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun MessageContent(textRes: Int, modifier: Modifier = Modifier) {
+fun MessageContent(@StringRes textRes: Int, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(stringResource(textRes))
     }
