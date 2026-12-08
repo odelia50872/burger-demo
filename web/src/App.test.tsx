@@ -132,11 +132,12 @@ describe("Navigation", () => {
     expect(requestedPaths(fetchMock).filter((p) => p === MENU)).toHaveLength(1);
   });
 
-  it("AC-X3: no login, payment, admin, status change or ordering controls", async () => {
+  it("AC-X3: no login, payment, admin, status change or delivery controls", async () => {
     stubFetch({ [MENU]: [menu] });
     render(<App />);
     await screen.findByText("Classic Burger");
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Menu", "My orders"]);
+    const names = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(names.filter((n) => /log ?in|pay|admin|status|deliver/i.test(n ?? ""))).toEqual([]);
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 });
