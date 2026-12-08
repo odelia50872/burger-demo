@@ -1,21 +1,18 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Burger } from "../src/menu/burger.model.js";
 import { seedMenu } from "../src/menu/menu.service.js";
 import { SEED_BURGERS } from "../src/menu/seed-data.js";
-import { useTestDatabase } from "./db-helpers.js";
+import { useApp, useTestDatabase } from "./db-helpers.js";
 
 describe("menu", () => {
   useTestDatabase();
 
-  const apps: ReturnType<typeof buildApp>[] = [];
-  afterEach(() => Promise.all(apps.splice(0).map((app) => app.close())));
+  const createApp = useApp();
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
-  const getMenu = () => {
-    const app = buildApp();
-    apps.push(app);
-    return app.inject({ method: "GET", url: "/api/v1/menu" });
-  };
+  const getMenu = () => createApp().inject({ method: "GET", url: "/api/v1/menu" });
 
   it("AC-M1: returns exactly 5 burgers on a freshly seeded database", async () => {
     await seedMenu();
@@ -94,24 +91,17 @@ describe("menu", () => {
   });
 
   it("returns 500 in the Error shape when the database fails", async () => {
-    const app = buildApp();
-    apps.push(app);
-    const original = Burger.find;
-    Burger.find = (() => {
+    vi.spyOn(Burger, "find").mockImplementation(() => {
       throw new Error("boom");
-    }) as typeof Burger.find;
+    });
 
-    try {
-      const response = await app.inject({ method: "GET", url: "/api/v1/menu" });
+    const response = await getMenu();
 
-      expect(response.statusCode).toBe(500);
-      expect(response.json()).toMatchObject({
-        statusCode: 500,
-        error: "Internal Server Error",
-        message: "boom",
-      });
-    } finally {
-      Burger.find = original;
-    }
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toMatchObject({
+      statusCode: 500,
+      error: "Internal Server Error",
+      message: "boom",
+    });
   });
 });

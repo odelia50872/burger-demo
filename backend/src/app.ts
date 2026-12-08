@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { isDbReady } from "./db.js";
 import { menuRoutes } from "./menu/menu.routes.js";
+import { orderRoutes } from "./orders/order.routes.js";
 
 export const API_PREFIX = "/api/v1";
 
@@ -26,6 +27,7 @@ export const buildApp = ({
           : reply.code(503).send({ status: "error" as const }),
       );
       await api.register(menuRoutes);
+      await api.register(orderRoutes);
     },
     { prefix: API_PREFIX },
   );

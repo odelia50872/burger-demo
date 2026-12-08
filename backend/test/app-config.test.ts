@@ -1,13 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.js";
+import { describe, expect, it } from "vitest";
+import { useApp } from "./db-helpers.js";
 
 describe("app configuration", () => {
-  const apps: ReturnType<typeof buildApp>[] = [];
-  afterEach(() => Promise.all(apps.splice(0).map((app) => app.close())));
+  const createApp = useApp();
 
   it("does not coerce request body types (ADR 0006)", async () => {
-    const app = buildApp();
-    apps.push(app);
+    const app = createApp();
     app.post(
       "/probe",
       {
@@ -29,15 +27,18 @@ describe("app configuration", () => {
     expect(accepted.statusCode).toBe(200);
   });
 
-  it("AC-X3: exposes no login, payment, admin or order routes", async () => {
-    const app = buildApp();
-    apps.push(app);
+  it("AC-X3: exposes no login, payment, admin, order status or delivery routes", async () => {
+    const app = createApp();
 
     await app.ready();
     const routes = app.printRoutes({ commonPrefix: false });
 
     expect(routes).toContain("menu");
     expect(routes).toContain("health");
-    expect(routes).not.toMatch(/login|payment|admin|orders|status|deliver/i);
+    expect(routes).toContain("orders");
+    expect(routes).not.toMatch(/login|payment|admin|status|deliver|cancel/i);
+    expect(app.hasRoute({ method: "PATCH", url: "/api/v1/orders/:id" })).toBe(false);
+    expect(app.hasRoute({ method: "PUT", url: "/api/v1/orders/:id" })).toBe(false);
+    expect(app.hasRoute({ method: "DELETE", url: "/api/v1/orders/:id" })).toBe(false);
   });
 });
