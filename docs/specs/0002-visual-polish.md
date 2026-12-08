@@ -1,6 +1,7 @@
 Status: Approved
 Approved-by: owner, 2026-12-08, relayed by ceo: "Have the pm add these answers and set Status: Approved. Spec 0002 approved."
 Amended: owner, 2026-12-08, relayed by ceo: "\"Sending…\" with a single ellipsis character: confirmed. Have the pm correct AC-Q6 to match."
+Amended: owner, 2026-12-08, relayed by ceo: "Yes, have the pm amend AC-V1 and AC-V3 so a missing imagePath shows the placeholder, matching the ADRs."
 
 # 0002 Visual Polish
 
@@ -29,9 +30,9 @@ Give the web and Android clients a more polished, consistent look (burger images
 - AC-I9: `contracts/openapi.yaml` contains the `imagePath` field on menu items and the static image route; no caching requirements are defined.
 
 ### Burger images (web and Android)
-- AC-V1: The menu screen on web and on Android shows, for each burger, its image next to or above its name, description and price. Each client builds the full image URL from its own base address plus the `imagePath` returned by the server (web via its current setup, Android via `10.0.2.2:3000`); the client contains no hard-coded burger image mapping.
+- AC-V1: The menu screen on web and on Android shows, for each burger whose menu item has an `imagePath`, its image next to or above its name, description and price. Each client builds the full image URL from its own base address plus the `imagePath` returned by the server (web via its current setup, Android via `10.0.2.2:3000`); the client contains no hard-coded burger image mapping. When a menu item has no `imagePath`, the client makes no image request for it (see AC-V3).
 - AC-V2: Web and Android show the same image for the same burger (verified manually by qa on the emulator and in Chrome, per ADR 0002).
-- AC-V3: While an image is loading, and if it fails to load, a neutral placeholder box is shown in place of the image, and the burger's name, description, price and quantity controls still show and remain usable.
+- AC-V3: While an image is loading, if it fails to load, and when the menu item has no `imagePath`, a neutral placeholder box is shown in place of the image, and the burger's name, description, price and quantity controls still show and remain usable.
 - AC-V4: Menu loading, error (AC-M9) and empty-menu (AC-M10) behavior are unchanged from spec 0001.
 - AC-V5: AC-M6's "text only (no images)" is superseded for the menu screen by this spec: menu entries show images. My orders remains text only (no images).
 - AC-V6: The alt text of each burger image (web) and its content description (Android) equals the burger's name. No other accessibility requirement is added by this spec.
