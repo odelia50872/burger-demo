@@ -1,10 +1,12 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
+Amended (Amendment A, image rules, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
+Amended (Amendment B, Diner Burger technical choices): Status: Proposed, see the section "Amendment B". Not accepted; nothing in it may be implemented before the owner accepts it.
 
 # 0009 Burger images: static route, `imagePath`, seed and provenance
 
 Date: 2026-12-08
-Spec: docs/specs/0002-visual-polish.md (AC-I1 to AC-I9, AC-T4, AC-X1, AC-X2)
+Spec: docs/specs/0002-visual-polish.md (AC-I1 to AC-I9, AC-T4, AC-X1, AC-X2; AC-I10 and the amended AC-I4 to AC-I8 of the 2026-12-09 amendment)
 Related: ADR 0005 (data model and seed), ADR 0006 (API shape), ADR 0007 (backend test database), ADR 0010 (design reference), ADR 0011 (web), ADR 0012 (Android)
 Amends (only if accepted): ADR 0005 section 1 (`burgers` gets `imagePath`) and ADR 0006 sections 1 and 2 (static image route, `MenuItem.imagePath`). The amendment lines are added to those ADRs only after the owner accepts this ADR.
 
@@ -31,9 +33,10 @@ Facts in the repository:
 - Exactly 5 files, one per burger, named by burger id: `backend/public/images/{classic,double,spicy,mushroom,veggie}.jpg`.
 - Format **JPEG**, 800x600 (center crop), at most 200 KB each. The files are fetched at that size and format directly from the source CDN using its documented resize parameters (Unsplash: `?w=800&h=600&fit=crop&fm=jpg&q=75`; Pexels: `?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop`), so no image tooling or npm dependency is needed. If a file exceeds 200 KB, the quality parameter is lowered and the file fetched again.
 - Files are downloaded only after the owner approves the candidates (section 6, AC-I8).
+- **Amended 2026-12-09 (Amendment A, Accepted):** the CDN fetch above no longer applies. The 5 files are made from the owner's own image files in `incoming-images` (section 6) with Pillow 11.3.0 (Python), which is already installed, so no new tool is added (no npm dependency, nothing committed for the conversion): center crop to 4:3, resize to exactly 800x600 with `LANCZOS`, convert to `RGB`, save as baseline JPEG with `quality=85, optimize=True` and no EXIF or other metadata (Pillow writes none unless passed). If a file exceeds 200 KB, quality is lowered in steps of 5 down to 60; if it still exceeds 200 KB, the dev stops and reports `BLOCKED`. The file names are decided in Amendment B (Proposed). The `incoming-images` folder is never committed and is deleted after the files are copied (owner's instruction).
 
 ### 3. Data model and seed (amends ADR 0005 section 1)
-- `Burger` gets `imagePath: string` (optional in the Mongoose schema, matching the contract). `SeedBurger` and `SEED_BURGERS` in `backend/src/menu/seed-data.ts` get `imagePath: "/images/<id>.jpg"` for each burger. Names, descriptions, prices, positions and ids are unchanged (AC-I4).
+- `Burger` gets `imagePath: string` (optional in the Mongoose schema, matching the contract). `SeedBurger` and `SEED_BURGERS` in `backend/src/menu/seed-data.ts` get `imagePath: "/images/<id>.jpg"` for each burger. Names, descriptions, prices, positions and ids are unchanged (AC-I4), except menu item 4 (spec 0002 AC-I10; its id, file name and seed handling are in Amendment B, Proposed).
 - `seedMenu()` is unchanged: its `$set` of all seed fields adds `imagePath` to burgers already in the database (AC-I3), and the second run still leaves exactly 5 burgers.
 
 ### 4. API (amends ADR 0006 sections 1 and 2)
@@ -46,6 +49,7 @@ Facts in the repository:
 - One Markdown table with columns `file`, `source URL`, `author`, `license`. Rows: one per image file; one per icon (restaurant, receipt; source and license fixed in ADR 0010, files named in ADRs 0011 and 0012); one row for fonts stating "system fonts only, no font files bundled".
 - The whole file is written by the backend card (it owns the images and the icon sources are already fixed by ADR 0010), so the parallel web and Android cards do not edit it.
 - A backend Vitest test (AC-I5, AC-I7) reads `backend/public/images/` and `../docs/assets/LICENSES.md` and asserts: every image file has a row; every row has non-empty source URL, author and license; every license is one of `CC0`, `Unsplash License`, `Pexels License` (icons: `Apache-2.0`; fonts row: `n/a`); every image is `.jpg` or `.webp` and at most 200 KB; there are exactly 5 image files and each seed `imagePath` points to one of them.
+- **Amended 2026-12-09 (Amendment A, Accepted):** the license `Owner's own work` is added to the allowed image licenses. For a row with that license the source cell is text, not a URL, in the form `owner-created (<tool>), incoming-images/<original file name>` (for example `owner-created (Ideogram AI), incoming-images/classic burger.jpeg`), and the author is `Odelia Nakache`; the tool name is the one the owner or the ceo gives for each file. Every row with another license still needs a source starting with `https://`. In `backend/test/images.test.ts` the change is limited to: add `Owner's own work` to `IMAGE_LICENSES`, and require `^https://` for the source only when the license is not `Owner's own work` (for that license: the source starts with `owner-created (` and contains `incoming-images/`, and the author is `Odelia Nakache`). All other checks stay. The table header stays `file | source URL | author | license` (AC-I5 names these columns).
 
 ### 6. Image candidates (for owner approval at Gate 2, AC-I8)
 Selection rules: Unsplash (Unsplash License), Pexels (Pexels License) or a CC0 source only; no CC-BY, no AI-generated image (the source page must not be labelled as AI-generated); landscape, burger clearly visible, no people, no text, logos or watermarks; similar light and background across the 5 so the menu looks consistent; each matches its burger's description (ADR 0005 seed data).
@@ -69,6 +73,63 @@ Approved-by: owner, 2026-12-09, relayed by ceo: "The Classic photo fails my rule
 How the rows were checked (2026-12-08): the owner allowed WebSearch and WebFetch for unsplash.com, images.unsplash.com, www.pexels.com and images.pexels.com. The cto run had no web tools, so the ceo opened each source page with a web-fetch agent and read page text only (title, alt text, photographer, license line); the images themselves were not viewed. No page was labelled AI-generated or Unsplash+. Unsplash pages showed no pixel dimensions. "No people", "no text, logos or watermarks", "clean background" and a consistent look across the 5 are therefore not verified for any row.
 
 Approval step (AC-I8): the owner opens each of the 5 links and checks the image visually against the criteria above; the owner's approval of the five rows (or a swap to a backup or another link) is the approval. Until then no image file is downloaded or committed (section 2).
+
+**Amended 2026-12-09 (Amendment A, Accepted): the table above is superseded.** All 5 stock photos are replaced by the owner's own images. This includes the yVFr_D_PxkQ Classic photo, which was committed only on branch `card/BRG-013-classic-photo` (PR #17, not merged) and never reached `main`. The selection rules above change as the owner decided: cheese in the burger photos is allowed, and AI-generated images the owner created herself are allowed (license `Owner's own work`). The Mushroom Burger is replaced on the menu by the Diner Burger (spec 0002 AC-I10). The images were chosen by the owner, so no further Gate 2 approval of sources is needed (spec 0002 AC-I8, amended).
+
+| Burger | Owner's file in `incoming-images` | Source size and format | Crop box (left, top, right, bottom) before resize to 800x600 | Target file |
+|---|---|---|---|---|
+| Classic Burger | `classic burger.jpeg` | 1024x1024 JPEG | (0, 128, 1024, 896) | `classic.jpg` |
+| Double Burger | `Pastrami burger.png` | 770x501 PNG, RGBA with alpha 255 everywhere (fully opaque, so the RGB conversion loses nothing); upscaled about 1.2x after the crop | (51, 0, 719, 501) | `double.jpg` |
+| Spicy Burger | `Hamburger with pickles.jpeg` | 1024x1024 JPEG | (0, 128, 1024, 896) | `spicy.jpg` |
+| Diner Burger (replaces Mushroom) | `Hamburger with sauce.jpeg` | 1024x1024 JPEG | (0, 128, 1024, 896) | decided in Amendment B (Proposed; recommended `diner.jpg`) |
+| Veggie Burger | `Wholemeal hamburger.jpeg` | 1024x1024 JPEG | (0, 128, 1024, 896) | `veggie.jpg` |
+
+A dry run by the cto on 2026-12-09 (in memory, nothing written) with the section 2 parameters gave 89366, 80451, 89295, 91053 and 92515 bytes in the order of the table, all under 200 KB at quality 85. The square images lose 128 px at the top and at the bottom; the owner checks the result visually on PR #17. The `docs/assets/LICENSES.md` rows follow section 5 (amended), one per target file.
+
+## Amendment A (2026-12-09): owner's image rules
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "PR #17 (new Classic photo): don't merge it. Change of plan and of rules for the images. Rule changes for spec 0002 and ADR 0009, decided by me: - Cheese in the burger photos is allowed. - AI-generated images I created myself are allowed. Use my images in C:\Users\odeli\burger-demo\incoming-images: classic, double, spicy, mushroom, veggie. Widen BRG-013 from the Classic photo only to all 5 images, on the same branch, so PR #17 gets updated. - Resize them to the ADR 0009 format (800×600 JPEG, at most 200 KB). If that needs a new tool, ask me first. - Update ADR 0009, docs/assets/LICENSES.md and spec 0002 with these rule changes, quoting this message. - Don't commit the incoming-images folder; delete it after the files are copied."
+
+Owner's follow-up answers, 2026-12-09, relayed by ceo (as recorded in spec 0002, section "Amendment 2026-12-09"): Classic = "classic burger.jpeg"; Double = "Pastrami burger.png (Recommended)"; Spicy/Veggie = "Pickles + Wholemeal (Recommended)"; provenance test = "Yes, update the test (Recommended)"; Mushroom = "Instead of the Mushroom Burger, I want you to create a burger based on the images in the folder." then "Replace the menu item"; new burger = "Diner Burger" ("Hamburger with sauce.jpeg", description "beef patty, cheddar, tomato relish, lettuce"); price = "Keep 50.00".
+
+What Amendment A changes in this ADR (accepted by the owner's words above; the cto chose only the conversion parameters, which follow the format the owner named):
+- Section 2: images come from the owner's files, center-cropped to 4:3 and resized to 800x600 JPEG with Pillow 11.3.0 (already installed; no new tool), at most 200 KB, no metadata.
+- Section 5: license `Owner's own work` allowed with a non-URL source text and author `Odelia Nakache`; the provenance test is updated only for that.
+- Section 6: the 5 stock photos (and the yVFr_D_PxkQ Classic, never on `main`) are replaced by the owner's 5 images; cheese allowed; owner-created AI images allowed.
+- Unchanged: the route, `imagePath`, its pattern and optionality, the 5-images rule, JPEG at most 200 KB, and the `incoming-images` folder is not committed.
+
+## Amendment B (2026-12-09): Diner Burger technical choices
+Status: Proposed
+(Not accepted. The cto's choices for what spec 0002 AC-I10 leaves to the cto. No contract change and no implementation of this part before the owner accepts it, Ground Rule 7.)
+
+Facts checked on branch `card/BRG-013-classic-photo` @ ca6affc:
+- Orders embed a snapshot per line: `burgerId`, `name`, `quantity`, `unitPrice` (`backend/src/orders/order.model.ts`; ADR 0005 "Snapshots": "Later menu changes do not alter stored orders (A6)" and "Orders are never touched by the seed"). `GET /orders` returns the stored `name` (`toOrder()` in `backend/src/orders/order.service.ts`). So a past Mushroom order shows "Mushroom Burger" until its stored `name` changes.
+- `seedMenu()` (`backend/src/menu/menu.service.ts`) runs the upserts first and `deleteMany` of non-seed ids second. `burgers.position` has a unique index (`backend/src/menu/burger.model.ts`). With a new id at position 4, the upsert of the new burger runs while the old `mushroom` document still holds position 4, so an existing database fails with a duplicate key error (E11000).
+- Image file names are bound to burger ids by tests: `backend/test/images.test.ts` expects `/images/<id>.jpg` (AC-I1, AC-I3) and the file list `<id>.jpg` (AC-I7).
+- "mushroom" / "Mushroom Burger" appear in: `backend/src/menu/seed-data.ts`, `backend/test/menu.test.ts` (AC-M4 name list, AC-M5 expected values), `contracts/openapi.yaml` (menu response example, `MenuItem.id` description "classic, double, spicy, mushroom, veggie"), `backend/public/images/mushroom.jpg`, `docs/assets/LICENSES.md`, and ADR 0005 (ids). No web or Android source or test names it.
+
+B1. Burger id and image file name: **new id `diner`, file `backend/public/images/diner.jpg`, `imagePath` `/images/diner.jpg`, position 4**, name, description and price as in spec 0002 AC-I10. `mushroom.jpg` is deleted. Ids and file names stay consistent with every other burger, and the existing id-based tests need no special case.
+
+B2. Seed replacement: `seedMenu()` runs `deleteMany({ _id: { $nin: seedIds } })` **before** the upserts instead of after. The `mushroom` document is removed first, then `diner` is inserted at position 4 without a unique-index conflict. Seeding stays idempotent and still leaves exactly the 5 seed burgers (AC-M3, AC-I3, AC-I10). `seedMenu()` is still the only menu writer, at server start and in `npm run seed -w backend`.
+
+B3. Past orders: a one-time, idempotent data migration in the orders module rewrites the stored lines of replaced burgers. Data: `REPLACED_BURGERS = [{ from: "mushroom", to: "diner" }]` in `backend/src/menu/seed-data.ts`; the new name is read from the `SEED_BURGERS` entry of `to`, not written twice. Function: `relabelReplacedBurgers()` in `backend/src/orders/order.service.ts`, one `Order.updateMany({ "items.burgerId": from }, { $set: { "items.$[line].burgerId": to, "items.$[line].name": <name of to> } }, { arrayFilters: [{ "line.burgerId": from }] })` per entry. It changes only `burgerId` and `name` of the matching lines. `quantity`, `unitPrice`, `total`, `status`, `createdAt` and the other lines stay as stored (owner's answer 21). A second run matches nothing. `server.ts` and `seed.ts` call it right after `seedMenu()`. Past orders then show "Diner Burger" in `GET /orders` and in both clients with no client change (owner's answer 20).
+This amends ADR 0005 ("Later menu changes do not alter stored orders", "Orders are never touched by the seed"): a burger that the owner replaces is relabelled in past orders by this explicit migration. All other menu changes still leave orders alone. The amendment line goes into ADR 0005 only after the owner accepts this part.
+
+B4. Contract (written by the cto after the owner accepts this part, then Lint contract and `openApiGenerate`): menu response example item 4 becomes `diner` / `Diner Burger` / `beef patty, cheddar, tomato relish, lettuce` / `5000` / `/images/diner.jpg`. `MenuItem.id` description becomes "Stable burger id (classic, double, spicy, diner, veggie)". `OrderItem.name` description becomes "Burger name at order time; lines of a burger the owner replaced show the replacement's id and name (spec 0002 AC-I10)". `OrderItem.burgerId` description says the same. `info.version` 0.3.0 → 0.3.1. Only descriptions and examples change: no schema, field, status code or validation (AC-X1). The generated Android `DefaultApi` and models are unchanged except KDoc text.
+
+Tests (backend card BRG-013; each changed existing test is listed in the dev REPORT, AC-I4):
+- Changed: `backend/test/menu.test.ts` AC-M4 (name list) and AC-M5 (expected item 4). `backend/test/images.test.ts` provenance test per section 5 (Amendment A). The id-based image tests pass unchanged with `diner`.
+- New: seeding a database that holds the old `mushroom` burger at position 4 yields exactly 5 burgers, no `mushroom`, and `diner` at position 4 with the AC-I10 values. Relabelling: an order with a `mushroom` line and another line gets `burgerId` `diner` and name "Diner Burger" on that line only; `unitPrice`, `quantity`, `total` and the other line are unchanged; a second run changes nothing (`modifiedCount` 0); `GET /api/v1/orders` shows "Diner Burger" and never "Mushroom Burger".
+- Web and Android: no change (no fixture names `mushroom`).
+
+Alternatives for Amendment B:
+- **Id**
+  - **New id `diner` (recommended).** Pros: id, name and file name match; no misleading `mushroom` id stays in the API. Cons: needs B2, a migration of order `burgerId`s (B3), and contract example text.
+  - **Keep id `mushroom` with the new name (file `mushroom.jpg`).** Pros: the existing upsert changes the document in place (no B2); past orders only need a name relabel; the contract changes only the example values. Cons: a Diner Burger with id and image file `mushroom` is permanently misleading in the API, in the files and in tests.
+- **Past orders**
+  - **One-time stored-data migration (recommended).** Pros: stored data matches what is shown; no permanent code path in `toOrder()`; unit prices and totals are not touched. Cons: rewrites order history once; it cannot be undone without a backup (the original name is only in git history and this ADR).
+  - **Read-time mapping in `toOrder()` (stored data unchanged).** Pros: reversible; no data write. Cons: a permanent special case in every order response; stored data and API differ.
+  - **Read-time join of every line to the current menu name.** Pros: general. Cons: ends name snapshots for all burgers (ADR 0005), and every future rename changes history; not asked for.
 
 ## Alternatives Considered
 - **Route location**
@@ -110,3 +171,9 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 - On 2: "imagePath: optional, so main never has broken Android tests. Clients show the placeholder when it's missing." This ADR was changed accordingly before acceptance (sections 3 and 4, Alternatives, Consequences).
 - On 4: "Images: (a). I added WebSearch and WebFetch for unsplash.com, images.unsplash.com, www.pexels.com and images.pexels.com to my settings.local.json. The cto picks 5 images: only the burger, no people, clean background, CC0 or Unsplash/Pexels license. Send me the 5 links with a short description, and I'll approve them." Resolved: the owner approved the 5 rows on 2026-12-08 (section 6, Approved-by line; AC-I8).
 - "New folders in Project Config: skip for now." `backend/public/images/` and `docs/assets/` are not added to the Project Config layout table; the backend card's scope names them.
+
+## Decision requested from owner (Amendment B, 2026-12-09)
+1. Diner Burger id and image file: new id `diner` with `/images/diner.jpg` (recommended), or keep id `mushroom` with `/images/mushroom.jpg`?
+2. Seed: delete non-seed burgers before the upserts, so `diner` can take position 4 in an existing database (needed only with a new id)?
+3. Past Mushroom orders: one-time idempotent migration of the stored lines (`burgerId` to `diner`, name to "Diner Burger"; prices and totals unchanged) at server start and in `npm run seed` (recommended), or a read-time mapping in `toOrder()` with stored data unchanged? Either way ADR 0005 gets an amendment line ("Later menu changes do not alter stored orders" no longer holds for a replaced burger).
+4. Contract: descriptions and examples only (item 4 example, `MenuItem.id`, `OrderItem.burgerId` and `OrderItem.name` descriptions), `info.version` 0.3.1; no schema change. The cto writes it after 1-3 are accepted.
