@@ -2,7 +2,7 @@ Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, image rules, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
 Amended (Amendment B, Diner Burger technical choices, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line.
-Pending (Amendment C, square uncropped images, Proposed): 2026-12-09, see the section "Amendment C". Until it is accepted, sections 2, 5 and 6 above stay in force.
+Amended (Amendment C, square uncropped images, Accepted): owner, 2026-12-09, see the section "Amendment C" and its Accepted-by line.
 
 # 0009 Burger images: static route, `imagePath`, seed and provenance
 
@@ -134,7 +134,8 @@ Alternatives for Amendment B:
   - **Read-time join of every line to the current menu name.** Pros: general. Cons: ends name snapshots for all burgers (ADR 0005), and every future rename changes history; not asked for.
 
 ## Amendment C (2026-12-09): square, uncropped images
-Status: Proposed
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "1. Accepted: 800×800 JPEG, quality 85 (lower only if a file is over 200 KB), no cropping, from my originals." "2. (a) Light bars in #EDE4DA above and below the Double image." "3. Yes, keep LICENSES.md unchanged." "7. Approved as described. Every changed test is listed in the report." "Merge order: I'll merge the backend PR together with or after the web and Android PRs, as recommended." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 
 Owner's request, 2026-12-09, relayed by ceo, verbatim:
 "I don't want the menu images cut. Change:
@@ -150,11 +151,11 @@ Facts checked by the cto on 2026-12-09:
 
 C1. Format (replaces the Amendment A text of section 2 for size and crop; everything else in section 2 stays): each of the 5 files is **800x800 baseline JPEG, at most 200 KB, made without any cropping**. Conversion with Pillow 11.3.0 (already installed; no new tool, nothing committed for the conversion): open the original, convert to `RGB`, make it square without cropping (the 4 square originals are already square; `Pastrami burger.png` per decision C2), resize to exactly 800x800 with `LANCZOS`, save with `quality=85, optimize=True` and no EXIF or other metadata. Size rule unchanged: if a file exceeds 200 KB, quality is lowered in steps of 5 down to 60; if it still exceeds 200 KB, the dev stops and reports `BLOCKED`. File names, ids, `imagePath` values, the route and the contract are unchanged (`/images/<id>.jpg`; no contract change, `info.version` stays 0.3.1).
 
-C2. `Pastrami burger.png` (Double) is 770x501, so it cannot become square without either cropping, padding or a new original. This is a decision for the owner (see "Decision requested from owner (Amendment C)"). The cto recommends **C2-a: pad to square with the design reference color `placeholder` `#EDE4DA`**: paste the 770x501 RGB image centered on a 770x770 canvas filled with `#EDE4DA` (134 px band above, 135 px below), then resize to 800x800 (upscale about 1.04x). No pixel of the original is removed; the bands have the same color as the placeholder box the clients draw behind every image (ADR 0010, Amendment A), so the Double image looks like the photo sitting inside its box.
+C2. `Pastrami burger.png` (Double) is 770x501, so it cannot become square without either cropping, padding or a new original. **Decided by the owner (2026-12-09): option (a), light bars in `#EDE4DA` above and below** ("2. (a) Light bars in #EDE4DA above and below the Double image."). **C2-a: pad to square with the design reference color `placeholder` `#EDE4DA`**: paste the 770x501 RGB image centered on a 770x770 canvas filled with `#EDE4DA` (134 px band above, 135 px below), then resize to 800x800 (upscale about 1.04x). No pixel of the original is removed; the bands have the same color as the placeholder box the clients draw behind every image (ADR 0010, Amendment A), so the Double image looks like the photo sitting inside its box.
 
 C3. Dry run (cto, 2026-12-09, in memory with Pillow 11.3.0, nothing written; parameters of C1, quality 85): classic 106217 bytes, double 77519 (C2-a, `#EDE4DA` padding; 77655 with `#FFFFFF`; 72121 for an 800x521 file under C2-c), spicy 108353, diner 113987, veggie 111752. All are under 200 KB (204800 bytes) at quality 85, so no quality step-down is expected.
 
-C4. Provenance (section 5 and the `docs/assets/LICENSES.md` rows): **unchanged.** The source cells keep `owner-created (Ideogram AI), incoming-images/<original file name>` and `owner-created, incoming-images/Pastrami burger.png`. They name the original files, which are byte-identical copies of those now in the Downloads folder; the `incoming-images/` prefix stays as the provenance label, so the provenance test needs no change. No machine path (the Downloads location) is written to `LICENSES.md` or to any other tracked file except as the generic `%USERPROFILE%\Downloads\images` in this ADR; the exact folder is given to the dev in the ceo brief. If C2-a or C2-c is accepted, the Double row is still `Owner's own work` (the padding adds no third-party content); if C2-b is accepted, the row names the new file the owner supplies.
+C4. Provenance (section 5 and the `docs/assets/LICENSES.md` rows): **unchanged** (accepted by the owner, 2026-12-09: "3. Yes, keep LICENSES.md unchanged."). The source cells keep `owner-created (Ideogram AI), incoming-images/<original file name>` and `owner-created, incoming-images/Pastrami burger.png`. They name the original files, which are byte-identical copies of those now in the Downloads folder; the `incoming-images/` prefix stays as the provenance label, so the provenance test needs no change. No machine path (the Downloads location) is written to `LICENSES.md` or to any other tracked file except as the generic `%USERPROFILE%\Downloads\images` in this ADR; the exact folder is given to the dev in the ceo brief. With C2-a (accepted) the Double row is still `Owner's own work` (the padding adds no third-party content).
 
 C5. The section 6 table (Amendment A) gets no new crop box column; for every row the conversion is "no crop, resize to 800x800" (Double: per C2). The Amendment A crop boxes `(0, 128, 1024, 896)` and `(51, 0, 719, 501)` no longer apply.
 
@@ -162,7 +163,7 @@ C6. Tests (backend card; listed in the dev REPORT per spec 0002 AC-I4):
 - Existing tests: **no change.** `images.test.ts` checks no dimensions; count, names, `.jpg`, magic bytes, 200 KB and provenance stay as they are.
 - New test in `backend/test/images.test.ts` (AC-I7 as amended by the pm): every file in `backend/public/images/` is exactly 800x800. The test reads width and height from the JPEG start-of-frame marker (`SOF0` `0xFFC0` or `SOF2` `0xFFC2`: height at offset 5, width at offset 7, big-endian 16-bit, after walking the marker segments from offset 2) with `node:fs` only; no new dependency.
 
-C7. Consequences: the 5 JPEGs in `backend/public/images/` are replaced (same names); `docs/assets/LICENSES.md` is not changed (C4); no seed, model, API or contract change. Clients show the images in a square box with the whole image visible (ADR 0010 Amendment A, ADR 0011 Amendment A, ADR 0012 Amendment A). Until the client cards are merged, an 800x800 image in the current 160-high cover/crop box is cropped more than today (top and bottom), so the backend card's PR should be merged together with, or after, the client PRs if the owner wants no interim look; this is only a visual interim state, nothing breaks.
+C7. Consequences: the 5 JPEGs in `backend/public/images/` are replaced (same names); `docs/assets/LICENSES.md` is not changed (C4); no seed, model, API or contract change. Clients show the images in a square box with the whole image visible (ADR 0010 Amendment A, ADR 0011 Amendment A, ADR 0012 Amendment A). Until the client cards are merged, an 800x800 image in the current 160-high cover/crop box is cropped more than today (top and bottom), so the backend card's PR is merged together with, or after, the client PRs (owner, 2026-12-09: "Merge order: I'll merge the backend PR together with or after the web and Android PRs, as recommended."); this is only a visual interim state, nothing breaks.
 
 Alternatives for Amendment C:
 - **Size: 800x800 (chosen by the owner).** Pros: the owner named it; matches the square box; 106-114 KB at quality 85. Cons: about 1.25x the bytes of 800x600.
@@ -230,3 +231,10 @@ Owner's answers (2026-12-09, relayed by ceo, verbatim option labels):
    - Rejected: crop to square (the owner does not want images cut); pad with a color sampled from the photo edges or a blurred copy of the photo (adds a color outside the design reference or synthetic image content the owner did not create).
 3. Accept C4: `docs/assets/LICENSES.md` unchanged (sources keep the `incoming-images/<original file name>` label; no machine path in tracked files)?
 4. Accept C6: one new backend test for 800x800 (JPEG header read with `node:fs`, no dependency); no existing backend test changes?
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim):
+- On 1: "1. Accepted: 800×800 JPEG, quality 85 (lower only if a file is over 200 KB), no cropping, from my originals."
+- On 2: "2. (a) Light bars in #EDE4DA above and below the Double image." (C2-a).
+- On 3: "3. Yes, keep LICENSES.md unchanged." (C4).
+- On 4: "7. Approved as described. Every changed test is listed in the report." (C6) and "ADR 0009, 0010, 0011 and 0012 amendments accepted."
+- Merge order: "Merge order: I'll merge the backend PR together with or after the web and Android PRs, as recommended." (C7).

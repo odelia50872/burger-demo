@@ -1,6 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
-Pending (Amendment A, square uncropped image box, Proposed): 2026-12-09, see the section "Amendment A". Until it is accepted, sections 3 and 5 stay in force as written.
+Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
 
 # 0012 Android: theme, image loading with Coil, tab icons and placeholder
 
@@ -54,9 +54,10 @@ Version checks on 2026-12-08 (Maven Central and Google Maven POMs / AAR metadata
 - Same images and same colors on web and Android (AC-V2, AC-S3) and the unchanged layout (AC-S5) are checked manually by qa on the API 37 emulator (after `installDebug` and the ADR 0003 `pm grant`) and in Chrome.
 
 ## Amendment A (2026-12-09): square box, whole image visible
-Status: Proposed
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "6. Accepted, with the new square-box test." "7. Approved as described. Every changed test is listed in the report." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 
-Follows ADR 0010 Amendment A (Proposed) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
+Follows ADR 0010 Amendment A (Accepted) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
 
 Facts in `android/` on `main` @ ae56d6c: `ui/theme/Dimens.kt` has `Sizes.imageHeight = 160.dp`; `ui/menu/BurgerImage.kt` builds the box with `fillMaxWidth().height(Sizes.imageHeight).clip(Sizes.imageShape).background(BurgerColors.placeholder).testTag(IMAGE_PLACEHOLDER_TAG)` and draws `AsyncImage(..., contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())`; `MenuScreen` calls `BurgerImage(url, name, Modifier.padding(bottom = Spacing.m))`. Tests use `IMAGE_PLACEHOLDER_TAG` only for existence/display and count (`MenuImageTest`, `BurgerAppChromeTest`); no test asserts the height, the width or the `ContentScale`.
 
@@ -109,3 +110,8 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 ## Decision requested from owner (Amendment A, 2026-12-09)
 1. Accept the Android change: `Sizes.imageMaxSize` 320 dp replacing `imageHeight`, a centered square box (`widthIn(max).fillMaxWidth().aspectRatio(1f)`), `ContentScale.Fit` instead of `Crop`, one new JVM test for the square, capped box, and no existing assertion changed?
 2. Pre-approve the only allowed change to existing Android tests: adding `@Config(qualifiers = "w411dp-h2400dp")` to a test that fails only because the taller card pushes its nodes off Robolectric's default 320x470 dp screen (each listed in the dev REPORT)?
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim):
+- On 1: "6. Accepted, with the new square-box test."
+- On 2: "7. Approved as described. Every changed test is listed in the report."
+- "ADR 0009, 0010, 0011 and 0012 amendments accepted."

@@ -1,6 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
-Pending (Amendment A, square uncropped image box, Proposed): 2026-12-09, see the section "Amendment A". Until it is accepted, section 4 (`imageHeight`) and section 5 ("Burger image") stay in force.
+Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line. Section 4 (`imageHeight`) and the "Burger image" item of section 5 are replaced by A1 and A2.
 
 # 0010 Design reference: palette, typography, spacing, cards, header and tab icons
 
@@ -79,7 +79,8 @@ Line height 1.4 on web; Android uses the Material 3 defaults for the mapped styl
 No UI text changes except the header "Burger Demo" (AC-S1) and the Place order button label while sending (ADR 0013). On Android the header reuses the existing `app_name` string resource.
 
 ## Amendment A (2026-12-09): square box, whole image visible
-Status: Proposed
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "4. Yes, as wide as the card, capped at 320, centred." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 
 Owner's request, 2026-12-09, relayed by ceo, verbatim (full text in ADR 0009 Amendment C): "ADR 0010: show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android."
 
@@ -96,10 +97,10 @@ A2. Burger image (replaces the "Burger image" item of section 5):
 - Resulting box size: web 320 x 320 (654 px available, capped); 360 dp phone 294 x 294; 411 dp emulator 320 x 320 (345 available, capped). Burger cards become up to 160 px/dp taller than today.
 - Everything else is unchanged: the placeholder box is always drawn behind the image and is what shows while loading, on failure and without `imagePath`; alt text / content description = burger name; name, description, price and quantity controls never depend on the image state; burger card order image, name, description, price, quantity row; no images on My orders; same rules on web and Android.
 
-A3. `docs/design/design-reference.md` gets the same change in sections 4 and 5.4 after acceptance; until then it carries the proposal as "Proposed change P1" with the current values still in force.
+A3. `docs/design/design-reference.md` gets the same change in sections 4 and 5.4 (change P1, applied on 2026-12-09 after acceptance).
 
 Alternatives for Amendment A (box size; the 1:1 ratio and "whole image visible" are the owner's):
-- **Card content width capped at 320, centered (recommended).** Pros: fills a small phone (294 dp) edge to edge; on web and wider phones the image stays a reasonable size; one rule for both clients. Cons: on web the 320 px image leaves about 167 px of card on each side.
+- **Card content width capped at 320, centered (chosen by the owner).** Pros: fills a small phone (294 dp) edge to edge; on web and wider phones the image stays a reasonable size; one rule for both clients. Cons: on web the 320 px image leaves about 167 px of card on each side.
 - **Capped at 320, aligned left.** Pros: lines up with the left-aligned text. Cons: unbalanced on web (334 px empty on the right).
 - **Full card width, no cap.** Pros: simplest rule, biggest image. Cons: 654 x 654 px on web, so each burger card is about 900 px tall and only about one burger fits on a laptop screen.
 - **Fixed 240 x 240.** Pros: compact menu. Cons: does not fill a 360 dp phone (54 dp gap), smaller pictures everywhere.
@@ -146,3 +147,5 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 
 ## Decision requested from owner (Amendment A, 2026-12-09)
 1. Accept the square box: width = card content width capped at `imageMaxSize` 320 (new token, replacing `imageHeight` 160), height = width, centered, image scaled to fit with nothing cropped (web `object-fit: contain`, Android `ContentScale.Fit`)? Alternatives: left-aligned, no cap, fixed 240, or thumbnail left of the text (see "Alternatives for Amendment A").
+
+Owner's answer (2026-12-09, relayed by ceo, verbatim): "4. Yes, as wide as the card, capped at 320, centred." and "ADR 0009, 0010, 0011 and 0012 amendments accepted."

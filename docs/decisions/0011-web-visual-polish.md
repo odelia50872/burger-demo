@@ -1,6 +1,6 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
-Pending (Amendment A, square uncropped image box, Proposed): 2026-12-09, see the section "Amendment A". Until it is accepted, section 3 stays in force as written.
+Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
 
 # 0011 Web: theme stylesheet, tab icons, burger images and placeholder
 
@@ -41,9 +41,10 @@ The web client (Vite 8, React 19, TypeScript, ADR 0008) has no stylesheet and no
 - jsdom does not apply CSS, so colors, sizes and disabled appearance are checked by cto review against the design reference and by qa in Chrome (AC-S3, AC-S5, AC-Q5).
 
 ## Amendment A (2026-12-09): square box, whole image visible
-Status: Proposed
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "5. Yes, code review plus my check by eye in Chrome." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 
-Follows ADR 0010 Amendment A (Proposed) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
+Follows ADR 0010 Amendment A (Accepted) and the owner's request of 2026-12-09 quoted in ADR 0009 Amendment C ("show each image in a square box (aspect ratio 1:1), so the whole image is visible, with nothing cut off. The same on web and Android.").
 
 Facts in `web/` on `main` @ ae56d6c: `web/src/theme.css` defines `--size-image-height: 160px`; `.burger-image` has `width: 100%; height: var(--size-image-height)`; `.burger-image img` has `width: 100%; height: 100%; object-fit: cover`. No `.tsx` file and no test references the height, `object-fit` or `--size-image-height` (jsdom applies no CSS).
 
@@ -55,7 +56,7 @@ WA1. `web/src/theme.css` only:
 
 WA2. No change to `BurgerImage.tsx`, `MenuPage.tsx`, `client.ts`, `types.ts`, `vite.config.ts` or any test file. The box element, its class, the `is-loading` behaviour, the missing-`imagePath` branch and the alt text stay as in section 3.
 
-WA3. Tests: **no existing web test changes**, and none needs to: `web/src/visualPolish.test.tsx` checks only the presence of `.burger-image`, the `img`, its `alt`/`src` and the `is-loading` class. No new automated test: jsdom does not apply CSS, so the square box, the 320 cap and `contain` are checked by cto review of `theme.css` against the design reference and by qa in Chrome (same rule as section 4).
+WA3. Tests: **no existing web test changes**, and none needs to: `web/src/visualPolish.test.tsx` checks only the presence of `.burger-image`, the `img`, its `alt`/`src` and the `is-loading` class. No new automated test: jsdom does not apply CSS, so the square box, the 320 cap and `contain` are checked by cto review of `theme.css` against the design reference and by the owner's check by eye in Chrome (owner, 2026-12-09: "5. Yes, code review plus my check by eye in Chrome.").
 
 ## Alternatives Considered
 - **Icons**
@@ -93,3 +94,5 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 
 ## Decision requested from owner (Amendment A, 2026-12-09)
 1. Accept the web change in `theme.css` only (`--size-image-max-size: 320px`, `aspect-ratio: 1 / 1`, centered, `object-fit: contain`), with no change to components or tests and the square box verified by review and qa in Chrome?
+
+Owner's answer (2026-12-09, relayed by ceo, verbatim): "5. Yes, code review plus my check by eye in Chrome." and "ADR 0009, 0010, 0011 and 0012 amendments accepted."
