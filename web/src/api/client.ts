@@ -1,4 +1,4 @@
-import type { MenuItem, Order } from "./types";
+import type { CreateOrderItem, MenuItem, Order } from "./types";
 
 const BASE_PATH = "/api/v1";
 
@@ -9,9 +9,9 @@ export class ApiError extends Error {
   }
 }
 
-const getJson = async <T>(path: string): Promise<T> => {
+const requestJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
   try {
-    const response = await fetch(`${BASE_PATH}${path}`);
+    const response = await fetch(`${BASE_PATH}${path}`, init);
     if (!response.ok) throw new ApiError();
     return (await response.json()) as T;
   } catch {
@@ -19,6 +19,13 @@ const getJson = async <T>(path: string): Promise<T> => {
   }
 };
 
-export const listMenu = () => getJson<MenuItem[]>("/menu");
+export const listMenu = () => requestJson<MenuItem[]>("/menu");
 
-export const listOrders = () => getJson<Order[]>("/orders");
+export const listOrders = () => requestJson<Order[]>("/orders");
+
+export const createOrder = (items: CreateOrderItem[]) =>
+  requestJson<Order>("/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items }),
+  });
