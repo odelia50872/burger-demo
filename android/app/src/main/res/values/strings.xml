@@ -11,4 +11,10 @@
     <string name="order_item_line">%1$s x %2$d</string>
     <string name="order_total">Total: %1$s</string>
     <string name="order_status">Status: %1$s</string>
+    <string name="place_order">Place order</string>
+    <string name="order_placed">Order placed. Total: %1$s</string>
+    <string name="decrease_quantity">Decrease %1$s</string>
+    <string name="increase_quantity">Increase %1$s</string>
+    <string name="decrease_symbol">-</string>
+    <string name="increase_symbol">+</string>
 </resources>

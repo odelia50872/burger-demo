@@ -7,8 +7,8 @@ import retrofit2.Response
 suspend fun <T : Any> callOrNull(call: suspend () -> Response<T>): T? =
     try {
         call().takeIf { it.isSuccessful }?.body()
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         null
-    } catch (e: SerializationException) {
+    } catch (_: SerializationException) {
         null
     }
