@@ -1,6 +1,7 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line. Section 4 (`imageHeight`) and the "Burger image" item of section 5 are replaced by A1 and A2.
+Amended (Amendment B, web responsive menu grid and header padding, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line. On web, section 4 gains B1, section 5 gains B2, B2a and B4, and A2's width rule is replaced by B3; Android keeps sections 4 and 5 as amended by A1 and A2.
 
 # 0010 Design reference: palette, typography, spacing, cards, header and tab icons
 
@@ -106,6 +107,46 @@ Alternatives for Amendment A (box size; the 1:1 ratio and "whole image visible" 
 - **Fixed 240 x 240.** Pros: compact menu. Cons: does not fill a 360 dp phone (54 dp gap), smaller pictures everywhere.
 - **Square thumbnail left of the text.** Pros: compact. Cons: on a 360 dp phone the text and stepper share about 150 dp; changes the element order (AC-S5).
 
+## Amendment B (2026-12-09): web responsive menu grid, image fills the card, header padding
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid. Summary of my choices: 1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px. 2. Drop the 320 px cap on web; keep it on Android. 3. The grid stops growing at 1200 px, centred. 4. The cart and Place order bar widen with the 1200 px column. 5. My orders stays one card per row, 720 px, centred. 6. 16 px gap; cards in a row have the same height, with + / − along the bottom. 7. The "Burger Demo" title lines up with the left edge of the cards. 8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report. 9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge(). 10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel. Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
+
+Owner's request, 2026-12-09, relayed by ceo, verbatim: "Web menu layout: the image is centred in a wide card with empty space on both sides, which I don't like. Change the web menu to a responsive grid of cards: 3 per row on desktop, 2 on tablet, 1 on mobile. Each card's square image fills the card's width, with nothing cut off. Android stays one card per row. Also add left and right padding to the "Burger Demo" header text on web; it currently touches the edge."
+
+Facts (`main` @ cb68c94):
+- Web content column: max width `contentMaxWidth` 720 (`web/src/theme.css:83-86`). With 3 cards per row inside 720 px, each image would be about (720 - 2 x 16 - 2 x 16) / 3 - 2 x 16 - 2 = **185 px**, smaller than today's 320; a 3-column grid needs a wider column.
+- Web header: `.app-header` already has `padding: 0 var(--space-l)` = 16 px left and right (`web/src/theme.css:72`). In the code the text does not touch the window edge; it sits 16 px from the window edge while the cards start at the centered column, so on a wide screen the title looks stuck to the left edge, far from the content.
+- Android: one card per row, image box square, capped at 320 dp, centered (Amendment A); not changed by this request.
+
+Values marked (D n) answer the owner's decision n below (all chosen as recommended); the alternatives are listed there. The owner also decided the width of the web cart and Place order area (pm question 6), recorded in B2a.
+
+B1. Tokens (section 4; all web only, Android unchanged):
+- New `gridMaxWidth` **1200** (D3): max width of the web content column (header text alignment, tabs, menu grid, cart and Place order area, messages), centered. Web `--size-grid-max-width`.
+- `contentMaxWidth` 720 stays, used only for the My orders list (D4).
+- New `breakpointTablet` **600** and `breakpointDesktop` **1024** (D1), viewport widths in px. CSS custom properties cannot be used in `@media`, so these two values appear as literals only in the two `@media` rules of `web/src/theme.css` (still the one central definition).
+- `imageMaxSize` 320 becomes **Android only** (D2).
+- Grid gap: `l` 16 in both directions (D5); no new spacing value.
+
+B2. Menu grid (new item in section 5, web only):
+- The burger cards form a grid of equal-width columns: **1** column below `breakpointTablet`, **2** from `breakpointTablet` to below `breakpointDesktop`, **3** from `breakpointDesktop` up. Gap `l`, list padding `l` (unchanged). Five burgers fill rows 1 / 2+2+1 / 3+2; the last row is left-aligned, its cards keep the column width.
+- Cards in one row have equal height; inside a card the order of elements is unchanged (image, name, description, price, quantity row) and the quantity row sits at the bottom of the card, so steppers line up across a row (D6).
+- Android: one card per row, unchanged.
+
+B2a. Cart and Place order area (web, owner's decision 4): on web the cart is the quantity row inside each burger card (there is no separate cart summary), and the Place order area is the block below the grid with the Place order button and the order confirmation, followed by the "Something went wrong" message with Retry when placing fails. This area **widens with the `gridMaxWidth` column** (1200 px max, centered), the same column as the grid, and keeps its horizontal padding `l`, equal to the grid's list padding, so its left edge lines up with the left edge of the first grid column at every window width. Its content keeps its current style and order: the Place order button keeps its own width (it is not stretched) and stays left-aligned, now directly under the first column. My orders is not affected (B1, D4).
+
+B3. Burger image (web; replaces A2's width rule on web only):
+- The square box is **as wide as the card content, with no cap**, height = width; radius `radiusImage`, margin below `m`, `placeholder` background, image scaled to fit (`object-fit: contain`), nothing cut off. All other A2 rules stay (placeholder behind the image, alt text, independence of name/price/controls).
+- Resulting web box sizes (window width, scrollbar ignored): mobile 390 px about 324; tablet 600 to 1023 px about 242 to 453; desktop 1024 px about 286, 1200 px and wider about 344 (the column stops growing at `gridMaxWidth`).
+- Android keeps A2 exactly (capped at `imageMaxSize` 320, centered).
+
+B4. Header (section 5 "Header", web only): the orange bar stays full width and 56 px high; the title text is aligned with the left edge of the cards: horizontal padding = the larger of `l` and ((window width - `gridMaxWidth`) / 2 + `l`) (D7). Up to a 1200 px window this is 16 px, as today; at 1920 px it is 376 px. Android header unchanged.
+
+B5. `docs/design/design-reference.md` gets the same change in sections 1, 4, 5.1, 5.2, 5.3 and 5.4 (change P2, applied on 2026-12-09 after acceptance, as with P1).
+
+B6. Tests (owner's decision 8): as proposed in ADR 0011 Amendment B (web) and ADR 0012 Amendment B (Android); a test that breaks only because of the new layout may be changed, and every such change is listed in the dev REPORT.
+
+Alternatives for Amendment B: see "Decision requested from owner (Amendment B)".
+
 ## Alternatives Considered
 - **Where the reference lives**
   - **Separate document `docs/design/design-reference.md`, structure and initial values fixed by this ADR (chosen).** Pros: one living source both clients and reviewers check; ADR stays a record of the decision. Cons: a new docs folder not in Project Config; the initial values appear in both this ADR and the document (the document wins after acceptance).
@@ -149,3 +190,23 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 1. Accept the square box: width = card content width capped at `imageMaxSize` 320 (new token, replacing `imageHeight` 160), height = width, centered, image scaled to fit with nothing cropped (web `object-fit: contain`, Android `ContentScale.Fit`)? Alternatives: left-aligned, no cap, fixed 240, or thumbnail left of the text (see "Alternatives for Amendment A").
 
 Owner's answer (2026-12-09, relayed by ceo, verbatim): "4. Yes, as wide as the card, capped at 320, centred." and "ADR 0009, 0010, 0011 and 0012 amendments accepted."
+
+## Decision requested from owner (Amendment B, 2026-12-09)
+1. Breakpoints (window width): **mobile below 600, tablet 600 to 1023, desktop 1024 and up (recommended)**; or Material window size classes 600 / 840 (3 columns from 840, images about 224 px at 840); or 640 / 1024; or 768 / 1200.
+2. Image cap: **drop the 320 cap on web, keep it on Android (recommended; Android stays as accepted in Amendment A)**; or keep 320 on web too (images in tablet and mobile cards would again leave space on both sides, which the owner rejected); or drop it on Android too (image 347 dp on the emulator, very large in landscape).
+3. Width of the web column on very wide screens: **max 1200 px, centered (recommended; images about 344 px)**; or 1080 px (about 305 px); or 1440 px (about 424 px); or no max (on a 2560 px screen each image would be about 800 px and one row fills the screen).
+4. My orders on web: **order cards stay one per row, capped at 720 px and centered in the column (recommended; unchanged look)**; or they stretch to the full 1200 px column (very wide short cards); or My orders also uses the grid (not requested).
+5. Grid gap: **16 px (`l`) both ways, same as today's gap between cards (recommended)**; or 24 px (`xl`).
+6. Equal-height cards in a row with the quantity row at the card bottom: **yes (recommended; steppers line up across a row)**; or cards keep their own height (ragged rows).
+7. Header text padding: **aligned with the cards' left edge: 16 px up to a 1200 px window, then growing with the window (recommended)**; or a fixed 24 px (`xl`); or a fixed 32 px (`xxl`). Note: the code already pads the text 16 px (`web/src/theme.css:72`); if the owner sees the text at 0 px, her running web server or browser cache shows an older build, and a hard refresh of the page should be checked first.
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim; full text in the Accepted-by line of Amendment B). The ceo's numbering maps to the decisions above as: owner 1 = D1, 2 = D2, 3 = D3, 4 = cart and Place order area width (pm question 6, B2a), 5 = D4, 6 = D5 and D6, 7 = D7, 8 = tests (B6), 9 = ADR 0012 Amendment B, 10 = card limit.
+- On 1: "1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px."
+- On 2: "2. Drop the 320 px cap on web; keep it on Android."
+- On 3: "3. The grid stops growing at 1200 px, centred."
+- Cart and Place order area: "for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid." and "4. The cart and Place order bar widen with the 1200 px column."
+- On 4: "5. My orders stays one card per row, 720 px, centred."
+- On 5 and 6: "6. 16 px gap; cards in a row have the same height, with + / − along the bottom."
+- On 7: "7. The "Burger Demo" title lines up with the left edge of the cards."
+- Tests: "8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report."
+- Cards: "10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel."
