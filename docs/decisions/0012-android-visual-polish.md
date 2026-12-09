@@ -1,6 +1,7 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
+Amended (Amendment B, no system action bar, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line. AB1 adds the app window theme that section 4 assumed; sections 1 to 6 and Amendment A otherwise stay in force.
 
 # 0012 Android: theme, image loading with Coil, tab icons and placeholder
 
@@ -75,6 +76,31 @@ AA4. Platform: no change to permissions, network security config, `targetSdk` or
 Correction (2026-12-09): AA3 first gave the image box width as 254 dp at w320dp and the available width as 345 dp at w411dp, because it subtracted the 1 dp `OutlinedCard` border, which takes no layout space. The correct values are 256 x 256 dp at w320dp (320 dp minus 2 x 16 dp list padding and 2 x 16 dp card padding) and 347 dp available at w411dp (still capped at 320 x 320). Only these numbers change; the decision, AA1, AA2, AA4 and the Android behaviour do not change.
 Owner's decision (2026-12-09, relayed by ceo, verbatim): "Yes: the cto corrects ADR 0012 Amendment A to 256 × 256 and 347 dp, with a short correction note, on a small design branch with its own PR. The pm fixes the BRG-017 card text and checklist."
 
+## Amendment B (2026-12-09): no system action bar, only the orange header
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid. Summary of my choices: 1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px. 2. Drop the 320 px cap on web; keep it on Android. 3. The grid stops growing at 1200 px, centred. 4. The cart and Place order bar widen with the 1200 px column. 5. My orders stays one card per row, 720 px, centred. 6. 16 px gap; cards in a row have the same height, with + / − along the bottom. 7. The "Burger Demo" title lines up with the left edge of the cards. 8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report. 9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge(). 10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel. Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
+
+Owner's request, 2026-12-09, relayed by ceo, verbatim: "Android: yes, look into the two title bars. Only the orange "Burger Demo" header should show."
+
+Cause (read in the code and confirmed in the merged debug manifest built from `main` @ cb68c94, `android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml`):
+- `android/app/src/main/AndroidManifest.xml:4-5`: neither `<application>` nor the `MainActivity` `<activity>` sets `android:theme`, and the app has no `res/values/themes.xml`. No library adds a theme to the merged `<application>` or `MainActivity`.
+- Without a theme, Android applies its default theme for the app's `targetSdk` (37), `Theme.DeviceDefault.Light.DarkActionBar`, which has a window action bar. `MainActivity` is a plain `ComponentActivity` (`MainActivity.kt:9`), so the framework shows that action bar with the activity label, i.e. the application label `@string/app_name` = "Burger Demo" (`AndroidManifest.xml:4`).
+- Compose then draws the orange `BurgerHeader` as the `Scaffold` `topBar` (`ui/BurgerApp.kt:50`, `ui/BurgerHeader.kt:21-30`) below it. Result: two title bars, both "Burger Demo". Neither `MainActivity` nor `BurgerApp` adds a `TopAppBar`.
+- Why the tests did not see it: every Compose test runs in `androidx.activity.ComponentActivity` from `compose-ui-test-manifest`, which the merged manifest declares with `android:theme="@android:style/Theme.Material.Light.NoActionBar"`; no test launches `MainActivity`.
+
+This amendment is needed in ADR 0012 (not only 0010 and 0011) because the fix is an Android platform setting, the app-wide window theme in the manifest, which section 4 ("Header") assumed but never decided, and which also sets the status bar and window background of the app.
+
+AB1. `android/app/src/main/AndroidManifest.xml`: `<application ... android:theme="@android:style/Theme.Material.Light.NoActionBar">`. A platform theme (API 21+, `minSdk` 26), the same one the Compose test activity uses: no new dependency, no new resource file, no color literal outside `ui.theme`.
+
+AB2. No change to `MainActivity.kt`, `BurgerApp.kt`, `BurgerHeader.kt`, `ui.theme`, permissions, network security config, `targetSdk` or `compileSdk`. The header keeps `statusBarsPadding()`: with `targetSdk` 37 on Android 15 and later (the API 37 emulator) edge-to-edge is enforced, so the orange header extends behind the transparent status bar and its text sits below it. On Android 8 to 14 (`minSdk` 26) the status bar keeps the theme's default color above the header; no `enableEdgeToEdge()` call is added (decision 2).
+
+AB3. Tests (JVM, ADR 0002):
+- Existing tests: no change expected (they never use `MainActivity`). Rule (owner's decision 8, verbatim: "a test that breaks only because of the new layout may be changed and must be listed in the report."): an existing test that fails only because of the new layout (the window without an action bar) may be changed, only as far as needed for that cause, without weakening what it checks; every changed and every new test is listed in the dev REPORT by file and test name, with the reason. The Amendment A rule (adding `@Config(qualifiers = "w411dp-h2400dp")`) still applies. A test that fails for any other reason is a defect, not a test change.
+- New `MainActivityTest` (Robolectric): `Robolectric.buildActivity(MainActivity::class.java).create().get().actionBar` is `null`. Only `create()` is called, so the activity is not resumed, the Compose content is not attached and composed, and no network request is made. The dev shows the test failing before AB1 and passing after it, both outputs in the REPORT.
+- qa checks on the API 37 emulator (after `installDebug` and the ADR 0003 `pm grant`) that exactly one "Burger Demo" bar (the orange one) is shown on Menu and My orders, and that the status bar icons are readable over the orange header.
+
+AB4. Platform: no Android 37 behavior change applies beyond the edge-to-edge enforcement already handled by `statusBarsPadding()` (ADR 0012 section 4); no permission or network change.
+
 ## Alternatives Considered
 - **Image loading**
   - **Coil 3.6.3 (chosen).** Pros: Kotlin/Compose-first, small API (`AsyncImage`), OkHttp-based, has a test artifact with a fake engine for Robolectric; compatible with the pinned Compose 1.12.x and `android-37.0`. Cons: one version behind latest; OkHttp resolved to a newer major than Coil compiled against (verified by the card's build and the emulator run).
@@ -118,3 +144,14 @@ Owner's answers (2026-12-09, relayed by ceo, verbatim):
 - On 1: "6. Accepted, with the new square-box test."
 - On 2: "7. Approved as described. Every changed test is listed in the report."
 - "ADR 0009, 0010, 0011 and 0012 amendments accepted."
+
+## Decision requested from owner (Amendment B, 2026-12-09)
+1. Fix: **`android:theme="@android:style/Theme.Material.Light.NoActionBar"` on `<application>` in the manifest (recommended; one line, platform theme, same as the test activity)**; or a new `res/values/themes.xml` with an app theme (parent `android:Theme.Material.Light.NoActionBar`) that also sets the window background to `background` (avoids a brief white window at start, but duplicates a color token outside `ui.theme`); or hiding the bar in code (`actionBar?.hide()` in `MainActivity`; the bar can flash at start and the window still reserves its theme); or `Theme.DeviceDefault.Light.NoActionBar` (looks differ per device maker).
+2. Status bar on Android 8 to 14: **leave as is, no `enableEdgeToEdge()` (recommended; the project emulator is API 37, where edge-to-edge is already enforced)**; or call `enableEdgeToEdge()` in `MainActivity` so the orange header extends behind the status bar on every Android version (one more line, and its default status bar icon style must then be checked against the orange header).
+3. Tests: accept one new Robolectric test (`MainActivity` has no action bar), no change to existing Android tests, and the single-header check by qa on the emulator?
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim; full text in the Accepted-by line of Amendment B):
+- On 1 and 2: "9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge()." (AB1: `android:theme="@android:style/Theme.Material.Light.NoActionBar"` on `<application>`; AB2: no `enableEdgeToEdge()`).
+- On 3: "8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report." (AB3).
+- Android image box: "2. Drop the 320 px cap on web; keep it on Android." (Amendment A unchanged on Android).
+- "Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."

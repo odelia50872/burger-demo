@@ -146,8 +146,90 @@ ADR 0009, 0010, 0011 and 0012 amendments accepted."
 
 Criteria changed by this amendment: AC-I7 (800x800, square, no cropping, Double padded with #EDE4DA bars, at most 200 KB), AC-I8 (note: originals from the owner's kept copies), AC-V7 (new: square whole-image box), AC-X2 (test-change rule), AC-X4 (card limit). The cto's proposals are ADR 0009 Amendment C, ADR 0010 Amendment A, ADR 0011 Amendment A, ADR 0012 Amendment A and design reference change P1. AC-I1 to AC-I6, AC-I9, AC-I10 are unchanged; `docs/assets/LICENSES.md` stays unchanged (decision 3).
 
+## Amendment 2026-12-09 (responsive grid and header)
+Approved-by: owner, 2026-12-09, relayed by ceo: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid.
+
+Summary of my choices:
+1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px.
+2. Drop the 320 px cap on web; keep it on Android.
+3. The grid stops growing at 1200 px, centred.
+4. The cart and Place order bar widen with the 1200 px column.
+5. My orders stays one card per row, 720 px, centred.
+6. 16 px gap; cards in a row have the same height, with + / − along the bottom.
+7. The "Burger Demo" title lines up with the left edge of the cards.
+8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report.
+9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge().
+10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel.
+
+Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
+
+The spec Status line above is unchanged. The owner's answers to the open questions of this amendment are recorded under Open Questions.
+
+Owner's request, 2026-12-09, relayed by ceo, verbatim:
+"Two visual fixes:
+1. Web menu layout: the image is centred in a wide card with empty space on both sides, which I don't like. Change the web menu to a responsive grid of cards: 3 per row on desktop, 2 on tablet, 1 on mobile. Each card's square image fills the card's width, with nothing cut off. Android stays one card per row. Also add left and right padding to the "Burger Demo" header text on web; it currently touches the edge.
+2. Android: yes, look into the two title bars. Only the orange "Burger Demo" header should show.
+The cto proposes the ADR changes (0010, 0011) and stops for my acceptance. Then create the cards, run them, push and open the PRs without asking."
+
+### Acceptance criteria added or changed
+Web menu grid:
+- AC-G1: On web, the Menu screen shows the burgers as a grid of cards. Below 600 px viewport width the grid has 1 card per row (mobile), from 600 px to 1023 px 2 cards per row (tablet), and from 1024 px 3 cards per row (desktop). Testable: at a viewport in each range, the number of cards sharing the first row equals 3, 2 and 1 respectively (with 5 burgers the rows hold 3+2, 2+2+1 and 1 each).
+- AC-G2: On web, every burger card in the grid shows the same elements in the same order as before (image, name, description, price, quantity controls); no element is added, removed or reordered inside a card (AC-S5 still holds).
+- AC-G3: On web, the cards in the grid are all the same width, and no card is stretched wider than its grid column. There is no empty space inside a card on both sides of the image (see AC-G4).
+- AC-G4 (changes AC-V7 on web): On web, each burger image is shown in a square box (aspect ratio 1:1) that is as wide as the card content (it fills the card's width), and its height equals its width. The whole image is visible and nothing is cut off. The "capped at 320 px, centred" part of AC-V7 no longer applies on web (the cap is dropped on web). Testable: at each viewport width of AC-G1, the image box's width equals the card content width, its height equals its width, and the full 800x800 image is visible (no cropping). The owner checks by eye in Chrome. [MANUAL, owner]
+- AC-G5: The placeholder box of AC-V3 (loading, failure, no `imagePath`) follows the same rule on web: square and as wide as the card content.
+- AC-G6: When the browser window is resized across the breakpoints of AC-G1, the layout switches between 3, 2 and 1 columns without a page reload and without horizontal scrolling of the page. [MANUAL, owner]
+- AC-G9 (maximum width): On web, the menu grid stops growing at a column width of 1200 px and is centred horizontally in the window. At a viewport wider than 1200 px the grid is 1200 px wide with equal free space on both sides. Testable: at a viewport of 1600 px, the grid width equals 1200 px and its left and right offsets from the window edges are equal.
+- AC-G10 (gap): On web, the gap between cards in the grid, horizontal and vertical, is 16 px. Testable: the computed column gap and row gap of the grid are each 16 px.
+- AC-G11 (equal height): On web, all cards in the same grid row have the same height, and the quantity controls (+ / −) sit along the bottom of each card. Testable: for each row, the cards' heights are equal and the bottoms of the quantity controls are aligned within the row, even when descriptions differ in length.
+- AC-G12 (cart and Place order bar): On web, the quantity summary, cart and Place order bar use the same 1200 px column as the grid (AC-G9): their width equals the grid's width and their left and right edges line up with the grid's. Below 1200 px viewport width they fill the same width as the grid. Their content, text and behaviour are unchanged (AC-G7). Testable: at a viewport of 1600 px, the cart and Place order bar are 1200 px wide, and their left and right offsets equal the grid's.
+- AC-G13 (My orders): On web, My orders stays one card per row (no grid), each card at most 720 px wide, centred horizontally. Testable: at a viewport of 1600 px, the My orders cards are 720 px wide and centred; at a viewport narrower than 720 px they fill the available width.
+
+Web header:
+- AC-H1: On web, the "Burger Demo" header text (AC-S1) lines up with the left edge of the cards: its left edge is at the same horizontal position as the left edge of the menu grid's cards (the 1200 px centred column of AC-G9, or the page's content edge below 1200 px). The orange header background still spans the full window width. The text never touches the left or right edge of the window at any viewport width of AC-G1 (there is horizontal padding on both sides at viewports narrower than the column). Testable: at viewports of 375 px, 800 px, 1100 px and 1600 px, the header text's left offset equals the first card's left offset and is greater than 0, and the header background width equals the window width. The owner checks by eye in Chrome. [MANUAL, owner]
+- AC-H2: The header text, colour and the rest of the header (AC-S1, AC-S3) are otherwise unchanged.
+
+Android:
+- AC-A1: On Android, only the orange "Burger Demo" header is shown at the top of every screen (Menu and My orders). No other title bar, action bar or system-provided app bar is shown above or below it, so there is exactly one header. This is achieved with a no-title-bar theme in the Android manifest; `enableEdgeToEdge()` is not used. Testable: on a JVM test, the screen contains the text "Burger Demo" exactly once as a header and the window has no system action bar; the owner checks on the emulator. [MANUAL, owner]
+- AC-A2: On Android, the Menu screen stays one card per row (no grid), in every orientation and screen size. Cards keep the order and elements of AC-S5.
+- AC-A3: On Android, the image box rule of AC-V7 stays as it is (square, as wide as the card content, capped at 320 dp, centred). All other Android behaviour is unchanged.
+
+Cross-cutting:
+- AC-G7: Order flow, order API, validation, total calculation, quantity limits, the disabled controls while sending (AC-Q1 to AC-Q6) and all UI text are unchanged on both clients (AC-X1, AC-S6). Backend and contract do not change.
+- AC-G8: Existing web and Android tests keep passing. Any change to an existing test, and every new test, is listed in the dev REPORT by file and test name. Test-change rule for this amendment: an existing test that fails only because of the new layout (grid, widths, header alignment, Android theme) may be changed; each such change is listed in the dev REPORT by file and test name with the reason. No other existing test may be changed.
+
+### What this amendment changes in the existing text
+- AC-V7: superseded on web by AC-G4 (the "capped at 320, centred" part no longer applies on web; the square, whole-image rule stays). AC-V7 is unchanged on Android (AC-A3). The AC-V7 text is kept above as history.
+- AC-S5 ("layout and flow unchanged"): the web Menu card arrangement (grid) and the web header padding are explicit exceptions; the Android layout stays unchanged. Order of elements inside each card is unchanged (AC-G2).
+- AC-S1 ("header on every screen"): on Android, strengthened by AC-A1 (exactly one header).
+- Out of Scope, "New screens, new navigation destinations or layout changes": relaxed for the web Menu card layout and header padding only.
+- Out of Scope, "Mobile web / responsive requirements": superseded for the web Menu screen by AC-G1 and AC-G6, and for the web cart, Place order bar and My orders widths by AC-G12 and AC-G13. It still applies to everything else.
+- AC-X4 (card limit): raised by 2 cards for this amendment: BRG-018 and BRG-019, which run in parallel (web and Android). The total limit is now 10 cards; no further card may be added without the owner's approval.
+- AC-X2: the test-change rule for this amendment is in AC-G8.
+- All other acceptance criteria are unchanged.
+
+### Assumptions for this amendment
+- ASSUMPTION: A12: The grid applies only to the web Menu screen. The cart and Place order bar take the 1200 px column width (AC-G12) and My orders is one card per row, 720 px, centred (AC-G13); their content is otherwise unchanged.
+- ASSUMPTION: A13: "Tablet" and "mobile" are viewport widths of the browser window (responsive width), not device detection.
+- ASSUMPTION: A14: The "Android title bars" request means removing the extra system/action bar so the orange "Burger Demo" header remains; the orange header itself does not change.
+- ASSUMPTION: A15: The image files (800x800) are not changed by this amendment.
+- ASSUMPTION: A16: The web card's other content (name, description, price, quantity controls) keeps its current styling and text.
+
 ## Open Questions
 Open since the 2026-12-09 amendment: none.
+
+Open since the amendment 2026-12-09 (responsive grid and header): none. Answered 2026-12-09 (relayed by ceo; the numbers in brackets are the owner's merged decision numbers):
+1. Resolved: breakpoints are 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px (AC-G1) [decision 1].
+2. Resolved: the 320 px image cap is dropped on web (AC-G4) [decision 2].
+3. Resolved: the Android image box stays as it is, capped at 320 dp (AC-A3) [decision 2].
+4. Resolved: the grid stops growing at 1200 px and is centred (AC-G9) [decision 3].
+5. Resolved: the title lines up with the left edge of the cards; the orange background still spans the window (AC-H1) [decision 7].
+6. Resolved: the cart and Place order bar widen with the 1200 px column (AC-G12) [decision 4].
+7. Resolved: My orders stays one card per row, 720 px, centred (AC-G13) [decision 5].
+8. Resolved: tests as proposed; a test that breaks only because of the new layout may be changed and is listed in the report (AC-G8, AC-X2) [decision 8].
+9. Resolved: 2 more cards, BRG-018 and BRG-019, in parallel (AC-X4) [decision 10].
+10. Resolved: 16 px gap; cards in a row have equal height with + / − along the bottom (AC-G10, AC-G11) [decision 6].
+Also decided: Android uses a no-title-bar theme in the manifest and no `enableEdgeToEdge()` (AC-A1) [decision 9].
 
 Answered 2026-12-09 (relayed by ceo):
 19. Resolved: "where should the new Diner Burger appear in the menu?" Owner: "Position 4 (Recommended)", option text: "It takes the Mushroom Burger's place: Classic, Double, Spicy, Diner, Veggie." (AC-I10; assumption A11 closed).

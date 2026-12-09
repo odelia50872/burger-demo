@@ -1,6 +1,7 @@
 Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
+Amended (Amendment B, responsive menu grid and header padding, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line. WB1 to WB4 replace WA1's centered, capped image box and add the grid, the column width and the header padding; sections 1 to 4 otherwise stay in force.
 
 # 0011 Web: theme stylesheet, tab icons, burger images and placeholder
 
@@ -58,6 +59,35 @@ WA2. No change to `BurgerImage.tsx`, `MenuPage.tsx`, `client.ts`, `types.ts`, `v
 
 WA3. Tests: **no existing web test changes**, and none needs to: `web/src/visualPolish.test.tsx` checks only the presence of `.burger-image`, the `img`, its `alt`/`src` and the `is-loading` class. No new automated test: jsdom does not apply CSS, so the square box, the 320 cap and `contain` are checked by cto review of `theme.css` against the design reference and by the owner's check by eye in Chrome (owner, 2026-12-09: "5. Yes, code review plus my check by eye in Chrome.").
 
+## Amendment B (2026-12-09): responsive menu grid, full-width image, header padding
+Status: Accepted
+Accepted-by: owner, 2026-12-09, relayed by ceo: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid. Summary of my choices: 1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px. 2. Drop the 320 px cap on web; keep it on Android. 3. The grid stops growing at 1200 px, centred. 4. The cart and Place order bar widen with the 1200 px column. 5. My orders stays one card per row, 720 px, centred. 6. 16 px gap; cards in a row have the same height, with + / − along the bottom. 7. The "Burger Demo" title lines up with the left edge of the cards. 8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report. 9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge(). 10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel. Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
+
+Implements ADR 0010 Amendment B (Accepted) for the owner's request of 2026-12-09 quoted there, with the values the owner chose (all as recommended): breakpoints 600 / 1024, no image cap on web, column max 1200 px centered, cart and Place order area widening with the 1200 px column (ADR 0010 B2a), My orders list 720 px centered, gap 16 px, equal-height cards with the quantity row at the bottom, header title aligned with the cards.
+
+Facts in `web/` on `main` @ cb68c94: `MenuPage.tsx:15` and `OrdersPage.tsx:13` both render `<ul className="card-list">` (flex column, gap and padding `l`, `theme.css:119-126`); `.content` is capped at 720 px (`theme.css:83-86`); `.burger-image` has `max-width: var(--size-image-max-size)` and `margin: 0 auto var(--space-m)` (`theme.css:162-172`); `.app-header` has `padding: 0 var(--space-l)` (`theme.css:72`). No web test refers to `card-list`, `content`, the header padding or any layout value.
+
+WB1. `web/src/theme.css`:
+- `:root`: add `--size-grid-max-width: 1200px`; remove `--size-image-max-size` (no longer used on web); `--size-content-max-width: 720px` stays.
+- `.content`: `max-width: var(--size-grid-max-width)` (still `margin: 0 auto`). This one change widens everything inside `<main className="content">` to the 1200 px column: the tabs, the menu grid, and the cart and Place order area (owner's decision 4, ADR 0010 B2a).
+- Cart and Place order area: `.actions` (Place order button and confirmation, `MenuPage.tsx:49-58`) and `.message-error` (Retry after a failed placement, `MenuPage.tsx:59`) are **not changed**: they are direct children of `.content` below the grid, so they now span the 1200 px column, and their horizontal padding `var(--space-l)` (`theme.css:229`, `theme.css:235`) equals the grid's `.card-list` padding, so their left edge lines up with the first grid column. `.actions` keeps `align-items: flex-start`, so the Place order button keeps its own width and sits left-aligned under the first column. The cart itself is the `.quantity-row` in each card (no separate cart element exists on web).
+- New `.menu-grid`: `display: grid; grid-template-columns: minmax(0, 1fr);` (gap and padding come from `.card-list`, `display: grid` overrides its flex); `@media (min-width: 600px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }` and `@media (min-width: 1024px) { ... repeat(3, minmax(0, 1fr)) ... }`. The two `@media` literals are the breakpoint tokens (CSS variables do not work in media queries).
+- Equal-height cards with the stepper at the bottom: `.menu-grid .card { display: flex; flex-direction: column; }` and `.menu-grid .quantity-row { margin-top: auto; }`.
+- My orders keeps 720: `.card-list:not(.menu-grid) { max-width: var(--size-content-max-width); margin: 0 auto; box-sizing: border-box; }` (or an equivalent selector on the orders list only). The My orders messages (loading, "No orders yet", error with Retry) are not in the list and follow the 1200 px column like the other `.message` / `.message-error` blocks; they are never shown together with the order list.
+- `.burger-image`: remove `max-width`; margin becomes `0 0 var(--space-m)`; `width: 100%`, `aspect-ratio: 1 / 1`, `overflow`, radius and background stay. `.burger-image img` (`object-fit: contain`) and `.is-loading` are unchanged.
+- `.app-header`: `padding: 0 max(var(--space-l), calc((100% - var(--size-grid-max-width)) / 2 + var(--space-l)));` so the title lines up with the cards' left edge (both the header and `.content` are measured against the body width). Height, color, full-width background and the `h1` rule stay.
+- No `transition` or `animation` (AC-S8).
+
+WB2. `web/src/menu/MenuPage.tsx`: the list becomes `<ul className="card-list menu-grid">`; nothing else changes. No change to `App.tsx`, `BurgerImage.tsx`, `OrdersPage.tsx`, `client.ts`, `types.ts`, `vite.config.ts` or `index.html` (it already has `<meta name="viewport" content="width=device-width, initial-scale=1.0">`, needed for the mobile layout).
+
+WB3. Tests (Vitest + jsdom, ADR 0008):
+- jsdom applies no CSS and has no layout, so column counts, widths, the square box and header padding cannot be measured. **No existing test change is expected.** Rule (owner's decision 8, verbatim: "a test that breaks only because of the new layout may be changed and must be listed in the report."): an existing test that fails only because of the new layout (for example the extra `menu-grid` class on the Menu list) may be changed, only as far as needed for that cause; every changed and every new test is listed in the dev REPORT by file and test name, with the reason. A test that fails for any other reason is a defect, not a test change.
+- One new test in `web/src/visualPolish.test.tsx`: the Menu list (the `ul` that contains the burger cards) has class `menu-grid`, and the My orders list does not (the structural hook the CSS relies on).
+- Column counts at each breakpoint, the full-width square image, the 1200 px cap, the Place order area lining up with the grid and the header alignment are checked by cto review of `theme.css` against the design reference and by the owner by eye in Chrome at three window widths (for example 390, 800 and 1280 px, with DevTools device mode).
+- No browser test tool (Playwright, Cypress) is added: it would be a new dependency and a new ADR for one CSS change.
+
+WB4. No new dependency; `package-lock.json` unchanged; no backend or contract change.
+
 ## Alternatives Considered
 - **Icons**
   - **Inline SVG with the vendored Material Symbols path (chosen).** Pros: no dependency; same glyph as Android; `currentColor` theming; trivial to test. Cons: two path strings copied by hand (provenance recorded in `docs/assets/LICENSES.md`).
@@ -96,3 +126,12 @@ Owner's answers (2026-12-08, relayed by ceo, verbatim):
 1. Accept the web change in `theme.css` only (`--size-image-max-size: 320px`, `aspect-ratio: 1 / 1`, centered, `object-fit: contain`), with no change to components or tests and the square box verified by review and qa in Chrome?
 
 Owner's answer (2026-12-09, relayed by ceo, verbatim): "5. Yes, code review plus my check by eye in Chrome." and "ADR 0009, 0010, 0011 and 0012 amendments accepted."
+
+## Decision requested from owner (Amendment B, 2026-12-09)
+1. Accept the web implementation: CSS grid with `@media` breakpoints in `theme.css`, one extra class `menu-grid` in `MenuPage.tsx`, the image box at 100% of the card content width (no cap, square, `object-fit: contain`), the header padding rule, and My orders kept at 720 px (values follow the owner's answers to ADR 0010 Amendment B decisions 1 to 7)?
+2. Tests: accept no change to existing web tests, one new structural test (`menu-grid` on the Menu list only), and verification of the layout by cto review plus the owner's check by eye in Chrome at three window widths (no browser test tool added)?
+
+Owner's answers (2026-12-09, relayed by ceo, verbatim; full text in the Accepted-by line of Amendment B):
+- On 1: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid." (WB1: `.content` at 1200 px; `.actions` and `.message-error` unchanged and aligned with the grid).
+- On 2: "8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report." (WB3).
+- "Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
