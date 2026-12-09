@@ -12,7 +12,7 @@ export const MenuPage = ({ items, composition }: Props) => {
   if (items.length === 0) return <p className="message">Menu is unavailable</p>;
   return (
     <>
-      <ul className="card-list">
+      <ul className="card-list menu-grid">
         {items.map((item) => {
           const quantity = quantities[item.id] ?? 0;
           return (
