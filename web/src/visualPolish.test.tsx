@@ -137,6 +137,16 @@ describe("header, tabs and cards", () => {
     await screen.findByText("Classic Burger x 2");
     expect(container.querySelectorAll("li.card")).toHaveLength(orders.length);
   });
+
+  it("AC-G1, AC-G13: the Menu list has class menu-grid and the My orders list does not", async () => {
+    const { container } = await renderMenu({ [ORDERS]: [orders] });
+    expect(burgerCard("Classic Burger").parentElement?.classList.contains("menu-grid")).toBe(true);
+    await userEvent.click(button("My orders"));
+    await screen.findByText("Classic Burger x 2");
+    const ordersList = container.querySelector("li.card")?.parentElement;
+    expect(ordersList?.classList.contains("card-list")).toBe(true);
+    expect(ordersList?.classList.contains("menu-grid")).toBe(false);
+  });
 });
 
 describe("disabled while sending", () => {

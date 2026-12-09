@@ -42,11 +42,11 @@
   --radius-image: 8px;
 
   --size-header-height: 56px;
-  --size-image-max-size: 320px;
   --size-quantity-button: 40px;
   --size-button-height: 48px;
   --size-icon-size: 24px;
   --size-content-max-width: 720px;
+  --size-grid-max-width: 1200px;
   --border-width: 1px;
 }
 
@@ -69,7 +69,7 @@ button {
   align-items: center;
   box-sizing: border-box;
   height: var(--size-header-height);
-  padding: 0 var(--space-l);
+  padding: 0 max(var(--space-l), calc((100% - var(--size-grid-max-width)) / 2 + var(--space-l)));
   background: var(--color-brand);
   color: var(--color-on-brand);
 }
@@ -81,7 +81,7 @@ button {
 }
 
 .content {
-  max-width: var(--size-content-max-width);
+  max-width: var(--size-grid-max-width);
   margin: 0 auto;
 }
 
@@ -125,6 +125,38 @@ button {
   list-style: none;
 }
 
+.card-list:not(.menu-grid) {
+  box-sizing: border-box;
+  max-width: var(--size-content-max-width);
+  margin: 0 auto;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 600px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.menu-grid .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-grid .quantity-row {
+  margin-top: auto;
+}
+
 .card {
   padding: var(--space-l);
   border: var(--border-width) solid var(--color-border);
@@ -163,9 +195,8 @@ button {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--size-image-max-size);
   aspect-ratio: 1 / 1;
-  margin: 0 auto var(--space-m);
+  margin: 0 0 var(--space-m);
   overflow: hidden;
   border-radius: var(--radius-image);
   background: var(--color-placeholder);
