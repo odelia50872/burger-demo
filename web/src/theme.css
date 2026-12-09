@@ -42,7 +42,7 @@
   --radius-image: 8px;
 
   --size-header-height: 56px;
-  --size-image-height: 160px;
+  --size-image-max-size: 320px;
   --size-quantity-button: 40px;
   --size-button-height: 48px;
   --size-icon-size: 24px;
@@ -163,8 +163,9 @@ button {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  height: var(--size-image-height);
-  margin-bottom: var(--space-m);
+  max-width: var(--size-image-max-size);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto var(--space-m);
   overflow: hidden;
   border-radius: var(--radius-image);
   background: var(--color-placeholder);
@@ -174,7 +175,7 @@ button {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .burger-image img.is-loading {
