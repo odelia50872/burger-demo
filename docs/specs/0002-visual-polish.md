@@ -161,7 +161,9 @@ Summary of my choices:
 9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge().
 10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel.
 
-Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B and ADR 0012 Amendment B and design reference change P2 accepted."
+Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B, ADR 0012 Amendment B and design reference change P2 accepted."
+
+Correction 2026-12-09: quote corrected to the owner's exact wording (the ceo had relayed "and" instead of the comma between "ADR 0011 Amendment B" and "ADR 0012 Amendment B").
 
 The spec Status line above is unchanged. The owner's answers to the open questions of this amendment are recorded under Open Questions.
 
