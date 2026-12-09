@@ -3,15 +3,20 @@ package com.burgerdemo.app.ui.menu
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.burgerdemo.app.CoilRule
 import com.burgerdemo.app.api.ImageUrls
 import com.burgerdemo.app.api.model.MenuItem
+import com.burgerdemo.app.ui.theme.Sizes
+import com.burgerdemo.app.ui.theme.Spacing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -113,4 +118,24 @@ class MenuImageTest {
         rule.onNodeWithTag(burgerCardTag("a1")).assertIsDisplayed()
         rule.onNodeWithTag(burgerCardTag("b2")).assertIsDisplayed()
     }
+
+    private fun assertImageBoxIsSquare(expectedDp: Float? = null, fillsCardContent: Boolean = false) {
+        show(withImages.take(1))
+        rule.waitForIdle()
+        val bounds = rule.onNodeWithTag(IMAGE_PLACEHOLDER_TAG).getUnclippedBoundsInRoot()
+        assertEquals(bounds.width.value, bounds.height.value, 0.01f)
+        assertTrue(bounds.width <= Sizes.imageMaxSize)
+        expectedDp?.let { assertEquals(it, bounds.width.value, 0.5f) }
+        if (fillsCardContent) {
+            val card = rule.onNodeWithTag(burgerCardTag("a1")).getUnclippedBoundsInRoot()
+            assertEquals((card.width - Spacing.l * 2).value, bounds.width.value, 0.5f)
+        }
+    }
+
+    @Test
+    fun imageBoxIsSquareAndCappedAtMaxSizeOnWideScreen() = assertImageBoxIsSquare(expectedDp = 320f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h2400dp")
+    fun imageBoxIsSquareAndFillsCardOnNarrowScreen() = assertImageBoxIsSquare(expectedDp = 256f, fillsCardContent = true)
 }

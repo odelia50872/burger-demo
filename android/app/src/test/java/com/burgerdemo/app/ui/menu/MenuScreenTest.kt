@@ -89,6 +89,7 @@ class MenuScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp")
     fun stepperButtonsCallBackWithBurgerId() {
         val log = mutableListOf<String>()
         val actions = MenuActions(onRetry = {}, onIncrement = { log += "+$it" }, onDecrement = { log += "-$it" })
@@ -99,6 +100,7 @@ class MenuScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2400dp")
     fun minusDisabledAtZeroAndPlusDisabledAtTen() {
         rule.setContent { MenuScreen(loaded(mapOf("b2" to 10)), MenuActions(onRetry = {})) }
         rule.onNodeWithContentDescription("Decrease Classic Burger").assertIsNotEnabled()

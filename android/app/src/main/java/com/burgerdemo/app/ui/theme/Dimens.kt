@@ -17,7 +17,7 @@ object Sizes {
     val radiusControl = 8.dp
     val radiusImage = 8.dp
     val headerHeight = 56.dp
-    val imageHeight = 160.dp
+    val imageMaxSize = 320.dp
     val quantityButton = 40.dp
     val buttonHeight = 48.dp
     val iconSize = 24.dp
