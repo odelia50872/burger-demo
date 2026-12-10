@@ -2,6 +2,7 @@ Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line. Section 4 (`imageHeight`) and the "Burger image" item of section 5 are replaced by A1 and A2.
 Amended (Amendment B, web responsive menu grid and header padding, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line. On web, section 4 gains B1, section 5 gains B2, B2a and B4, and A2's width rule is replaced by B3; Android keeps sections 4 and 5 as amended by A1 and A2.
+Amended (Amendment C, web price badge, Accepted): owner, 2026-12-10, see the section "Amendment C" and its Accepted-by line. On web, sections 2, 3 and 4 gain the tokens of C1 and section 5 gains the price badge of C2, which replaces the price line in the web burger card; Android keeps sections 2 to 5 as amended by A and B.
 
 # 0010 Design reference: palette, typography, spacing, cards, header and tab icons
 
@@ -148,6 +149,44 @@ B6. Tests (owner's decision 8): as proposed in ADR 0011 Amendment B (web) and AD
 
 Alternatives for Amendment B: see "Decision requested from owner (Amendment B)".
 
+## Amendment C (2026-12-10): web price badge on the burger image
+Status: Accepted
+Accepted-by: owner, 2026-12-10, relayed by ceo: "Accepted, have the cto set both amendments to Accepted"
+Spec: docs/specs/0003-web-price-badge.md (Approved; AC-B1 to AC-B8, assumptions A2, A6, A7, A9, A11)
+
+Owner's words (spec 0003, 2026-12-10, verbatim): A2 "Follows the existing design reference; the cto updates it if a new style is needed." A3 "No animation, no hover effect." A6 (look, from the owner's idea): rounded pill, brand orange background, white bold text, e.g. "₪42"; same badge size on all cards; it never covers more than the corner of the photo; the price line under the description is removed.
+
+Facts (`main` @ cde7a7c):
+- The reference has the colors (`brand` `#E8590C`, `onBrand` `#FFFFFF`, section 2) but no pill radius, no badge size and no badge text style.
+- `onBrand` on `brand` is 3.6:1; section 2 limits that pair to "large bold text only" (today the 20 px / 700 header title). WCAG "large" bold text starts at 14 pt bold = 18.67 px. The existing `price` style (16 / 600) on `brand` would break that rule.
+- Seed prices are ₪42, ₪58, ₪48, ₪50, ₪44 (`backend/src/menu/seed-data.ts`); `formatPrice` gives "₪" + agorot / 100.
+- Web image box sizes (B3): smallest about 242 px (600 px window, 2 columns), 254 px at a 320 px window, about 324 px at 390 px, 286 to 344 px on desktop.
+
+C1. Tokens (all web only; Android unchanged, it keeps the price line):
+- Typography: new **`priceBadge` 20 / 700** (`--font-size-price-badge`, `--font-weight-price-badge`). Same size and weight as `headerTitle`, so the badge is "large bold text" and the `onBrand` on `brand` pair stays within section 2's rule; digits are tabular so every two-digit price has the same width.
+- Sizes: new **`priceBadgeHeight` 32** (`--size-price-badge-height`) and **`priceBadgeMinWidth` 72** (`--size-price-badge-min-width`). 72 fits any price up to three digits ("₪142") with padding `m` on each side, so with today's prices every badge is exactly 72 x 32. A longer price (for example "₪42.5") makes the badge wider, never cut off.
+- Radius: new **`radiusPill` 16** (`--radius-pill`), half of `priceBadgeHeight`, giving round ends.
+- Spacing: padding `0 m` (12) left and right; inset `s` (8) from the top and right edges of the image box. No new spacing value.
+- Colors: none new. `brand` gains "web price badge background"; `onBrand` (text on `brand`) already covers the text. The contrast note becomes "`onBrand` on `brand` 3.6:1 (header title and web price badge, large bold text only)".
+- `price` (16 / 600) stays for the order total (web and Android) and the Android burger price.
+
+C2. Price badge (new component rule, web only):
+- Each burger card on the Menu shows its price (`formatPrice(item.price)`, unchanged) once, in a pill in the top-right corner of the image box: background `brand`, text `onBrand` in `priceBadge`, height `priceBadgeHeight`, minimum width `priceBadgeMinWidth`, horizontal padding `m`, radius `radiusPill`, text centered and on one line, inset `s` from the box's top and right edges, no border, no shadow, no transition, animation or hover style (5.8).
+- Its size comes only from the tokens, never from the card or image width, so all badges look the same at 1, 2 and 3 columns (AC-B4). It covers at most 80 x 40 px of the box (inset plus badge): about 33 % of the width and 17 % of the height of the smallest box (242 px), about 25 % / 12 % at 390 px (AC-B5).
+- It is drawn above the image box in every image state (loading, loaded, failed, no `imagePath`), independent of the image (A9).
+- Burger card on web, top to bottom: image box with the price badge on it, name, description, quantity row; the separate price line is removed (AC-B3). Android burger card unchanged (image, name, description, price, quantity row). Order cards unchanged on both clients.
+
+C3. `docs/design/design-reference.md` gets the same change (change P3, applied on 2026-12-10 after acceptance, as with P1 and P2): Status line; section 2 (`brand` "Used for", contrast note); section 3 (`priceBadge`, and `price` "Used for": order total, Android burger price); section 4 (`radiusPill`, `priceBadgeHeight`, `priceBadgeMinWidth`, all web only); section 5.1 last bullet (the web price badge is an added element on web, and the web price line is removed); section 5.3 (web burger card order); new section 5.4a "Price badge (web)" with C2.
+
+Alternatives for Amendment C (the color pair and the pill shape are fixed by the Approved spec, AC-B2):
+- **Badge text 20 / 700, fixed height 32, min width 72 (chosen).** Pros: meets the reference's large-bold rule for `onBrand` on `brand`; equal size on every card; reuses the header's text size, so no new type scale value. Cons: the price text (20) is larger than the burger name (18), so the price stands out more than the name.
+- **19 / 700 (just above 18.67).** Pros: closer to the name size. Cons: a new type size used only here; marginal over the threshold, so rounding in some fonts could make it look smaller than the header.
+- **16 / 700 or the existing `price` 16 / 600 on `brand`.** Pros: matches today's price size; smaller badge (about 60 x 28). Cons: 3.6:1 for normal-size text, against the reference's rule "large bold text only"; would need the owner to relax that rule.
+- **`brandDark` (`#C2410C`) background, 5.2:1, any size.** Cons: the spec fixes `brand` `#E8590C` (AC-B2, A7); would need a spec change.
+- **Width from content only (no min width).** Pros: simplest CSS. Cons: badges can differ slightly in width between prices, against "same badge size on all cards" (AC-B4).
+- **Badge size as a percentage of the image box.** Cons: depends on the card width, against AC-B4.
+- **Pill radius 9999 (the usual CSS trick).** Pros: stays round if the height ever changes. Cons: a value that is not a real size; 16 = height / 2 is exact and mirrors the other radius tokens.
+
 ## Alternatives Considered
 - **Where the reference lives**
   - **Separate document `docs/design/design-reference.md`, structure and initial values fixed by this ADR (chosen).** Pros: one living source both clients and reviewers check; ADR stays a record of the decision. Cons: a new docs folder not in Project Config; the initial values appear in both this ADR and the document (the document wins after acceptance).
@@ -211,3 +250,8 @@ Owner's answers (2026-12-09, relayed by ceo, verbatim; full text in the Accepted
 - On 7: "7. The "Burger Demo" title lines up with the left edge of the cards."
 - Tests: "8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report."
 - Cards: "10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel."
+
+## Decision requested from owner (Amendment C, 2026-12-10)
+1. Accept the web price badge style and the new web-only tokens: `priceBadge` 20 / 700 (white on `brand`, so it stays "large bold text" for the 3.6:1 pair), `priceBadgeHeight` 32, `priceBadgeMinWidth` 72, `radiusPill` 16, padding `m`, inset `s` from the top-right corner of the image box (C1, C2), and design reference change P3 (C3)? Recommended. Alternatives: 19 / 700; 16 px text (requires relaxing the "large bold text only" rule for `onBrand` on `brand`); see "Alternatives for Amendment C".
+
+Owner's answer (2026-12-10, relayed by ceo, verbatim): "Accepted, have the cto set both amendments to Accepted" (answer 1: accepted as recommended, including design reference change P3).

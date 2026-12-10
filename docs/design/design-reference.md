@@ -1,10 +1,11 @@
 # Burger Demo design reference
 
-Status: Current (initial values from ADR 0010, accepted by the owner on 2026-12-08; change P1, square uncropped burger image box, accepted on 2026-12-09 in ADR 0010 Amendment A; change P2, web responsive menu grid, image as wide as the card, header text aligned with the cards, accepted on 2026-12-09 in ADR 0010 Amendment B)
+Status: Current (initial values from ADR 0010, accepted by the owner on 2026-12-08; change P1, square uncropped burger image box, accepted on 2026-12-09 in ADR 0010 Amendment A; change P2, web responsive menu grid, image as wide as the card, header text aligned with the cards, accepted on 2026-12-09 in ADR 0010 Amendment B; change P3, web price badge on the burger image, accepted on 2026-12-10 in ADR 0010 Amendment C)
 Accepted-by: owner, 2026-12-09, relayed by ceo: "4. Yes, as wide as the card, capped at 320, centred." "ADR 0009, 0010, 0011 and 0012 amendments accepted."
 Accepted-by (P2): owner, 2026-12-09, relayed by ceo: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid. Summary of my choices: 1. Breakpoints: 1 per row below 600 px, 2 from 600 to 1023 px, 3 from 1024 px. 2. Drop the 320 px cap on web; keep it on Android. 3. The grid stops growing at 1200 px, centred. 4. The cart and Place order bar widen with the 1200 px column. 5. My orders stays one card per row, 720 px, centred. 6. 16 px gap; cards in a row have the same height, with + / − along the bottom. 7. The "Burger Demo" title lines up with the left edge of the cards. 8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report. 9. A no-title-bar theme in the Android manifest; no enableEdgeToEdge(). 10. Yes, 2 more cards, BRG-018 and BRG-019, in parallel. Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B, ADR 0012 Amendment B and design reference change P2 accepted."
 Correction 2026-12-09: quote corrected to the owner's exact wording (the ceo had relayed "and" instead of the comma between "ADR 0011 Amendment B" and "ADR 0012 Amendment B").
-Spec: docs/specs/0002-visual-polish.md
+Accepted-by (P3): owner, 2026-12-10, relayed by ceo: "Accepted, have the cto set both amendments to Accepted"
+Spec: docs/specs/0002-visual-polish.md; change P3: docs/specs/0003-web-price-badge.md
 Decided in: docs/decisions/0010-design-reference.md; client implementation in docs/decisions/0011-web-visual-polish.md (web) and docs/decisions/0012-android-visual-polish.md (Android); disabled state while sending in docs/decisions/0013-disabled-controls-while-sending.md
 
 This is the only document that defines visual values for the web and Android clients. Both clients use the same token names and the same values. Any change to a value here is a decision for the owner (Ground Rule 3); the clients follow this document.
@@ -20,7 +21,7 @@ Screen code uses only these definitions: no color, size or font literals outside
 ## 2. Palette (sRGB hex)
 | Token | Value | Used for |
 |---|---|---|
-| `brand` | `#E8590C` | header background; selected tab icon and label |
+| `brand` | `#E8590C` | header background; selected tab icon and label; web price badge background |
 | `brandDark` | `#C2410C` | filled buttons (Place order, Retry); quantity button border and symbol; selected tab indicator border on web |
 | `brandSubtle` | `#FFE8D6` | Android selected tab indicator pill |
 | `onBrand` | `#FFFFFF` | text and icons on `brand` and `brandDark` |
@@ -34,7 +35,7 @@ Screen code uses only these definitions: no color, size or font literals outside
 | `disabledContent` | `#9A9088` | disabled button text and symbol |
 | `error` | `#B3261E` | "Something went wrong" text |
 
-Contrast (informational): `onBrand` on `brandDark` 5.2:1; `onBrand` on `brand` 3.6:1 (header title only, large bold text); `textPrimary` and `textSecondary` on `surface` above 4.5:1.
+Contrast (informational): `onBrand` on `brandDark` 5.2:1; `onBrand` on `brand` 3.6:1 (header title and web price badge, large bold text only); `textPrimary` and `textSecondary` on `surface` above 4.5:1.
 
 No dynamic color and no dark theme.
 
@@ -49,7 +50,8 @@ System fonts only; no font file is downloaded or bundled, and no icon font is us
 | `itemTitle` | 18 | 600 | burger name |
 | `body` | 16 | 400 | order lines, order status, quantity value, messages, confirmation |
 | `bodySecondary` | 14 | 400 | burger description |
-| `price` | 16 | 600 | price, order total |
+| `price` | 16 | 600 | order total; Android burger price |
+| `priceBadge` | 20 | 700 | web price badge (web only, `--font-size-price-badge` / `--font-weight-price-badge`; tabular digits) |
 | `label` | 16 | 600 | button labels |
 | `tabLabel` | 12 | 500 | tab labels |
 
@@ -65,6 +67,7 @@ System fonts only; no font file is downloaded or bundled, and no icon font is us
 | Radius | `radiusCard` | 12 |
 | Radius | `radiusControl` | 8 |
 | Radius | `radiusImage` | 8 |
+| Radius | `radiusPill` | 16 (web only, price badge, `--radius-pill`; half of `priceBadgeHeight`) |
 | Size | `headerHeight` | 56 |
 | Size | `imageMaxSize` | 320 (Android only, `Sizes.imageMaxSize`) |
 | Size | `quantityButton` | 40 (square) |
@@ -72,6 +75,8 @@ System fonts only; no font file is downloaded or bundled, and no icon font is us
 | Size | `iconSize` | 24 |
 | Size | `contentMaxWidth` | 720 (web only, My orders list, `--size-content-max-width`) |
 | Size | `gridMaxWidth` | 1200 (web only, content column, `--size-grid-max-width`) |
+| Size | `priceBadgeHeight` | 32 (web only, `--size-price-badge-height`) |
+| Size | `priceBadgeMinWidth` | 72 (web only, `--size-price-badge-min-width`) |
 | Breakpoint | `breakpointTablet` | 600 (web only, viewport width; literal in `@media`) |
 | Breakpoint | `breakpointDesktop` | 1024 (web only, viewport width; literal in `@media`) |
 | Border | width | 1 |
@@ -85,7 +90,7 @@ No spacing value outside the spacing scale is used.
 - Web: the header spans the full page width. The content column (tabs, screen body, cart and Place order area, messages) is centered with max width `gridMaxWidth` (1200 px). The My orders list is centered inside it with max width `contentMaxWidth` (720 px); the My orders messages (loading, empty, error) follow the content column.
 - Web cart and Place order area: the cart is the quantity row in each burger card. The Place order area below the menu grid (Place order button, order confirmation, and the error message with Retry when placing fails) spans the same `gridMaxWidth` column as the grid, with horizontal padding `l` (equal to the grid's list padding), so its left edge lines up with the first grid column. The Place order button keeps its own width and stays left-aligned.
 - Android: the header and content fill the screen width.
-- The layout and order of existing elements are unchanged; the only added elements are the header, the tab icons and the burger images. Exceptions on web only (change P2): the Menu cards are arranged in the grid of 5.3, the content column is `gridMaxWidth` wide, and the header text is aligned with the cards (5.2); the order of elements inside each card is unchanged.
+- The layout and order of existing elements are unchanged; the only added elements are the header, the tab icons and the burger images. Exceptions on web only (change P2): the Menu cards are arranged in the grid of 5.3, the content column is `gridMaxWidth` wide, and the header text is aligned with the cards (5.2); the order of elements inside each card is unchanged. Change P3, web only: each burger card gains the price badge on its image box (5.4a) and its separate price line is removed (5.3).
 
 ### 5.2 Header
 - Full-width bar at the top of every screen, height `headerHeight`, background `brand`.
@@ -97,7 +102,7 @@ No spacing value outside the spacing scale is used.
 - Background `surface`, 1 `border` border, radius `radiusCard`, padding `l`, no shadow or elevation.
 - Cards stacked with gap `l`; list padding `l`.
 - Web Menu: the burger cards form a grid of equal-width columns, 1 column below `breakpointTablet` (600 px), 2 from `breakpointTablet` to below `breakpointDesktop` (600 to 1023 px), 3 from `breakpointDesktop` up (1024 px and wider); gap `l` in both directions; list padding `l`. The last row is left-aligned and its cards keep the column width. Cards in a row have equal height and the quantity row sits at the bottom of the card. Android Menu and both My orders lists: one card per row.
-- Burger card, top to bottom: image, name (`itemTitle`, `textPrimary`), description (`bodySecondary`, `textSecondary`), price (`price`, `textPrimary`), quantity row.
+- Burger card, top to bottom: web: image box with the price badge on it (5.4a), name (`itemTitle`, `textPrimary`), description (`bodySecondary`, `textSecondary`), quantity row; there is no separate price line. Android: image, name, description, price (`price`, `textPrimary`), quantity row.
 - Order card: its existing elements in their existing order, no image; text in `body`, total in `price`.
 
 ### 5.4 Burger image and placeholder
@@ -108,6 +113,13 @@ No spacing value outside the spacing scale is used.
 - Alt text (web) / content description (Android) = burger name; when there is no image, the box carries the burger name instead.
 - Name, description, price and quantity controls never depend on the image state.
 - My orders shows no images.
+
+### 5.4a Price badge (web)
+- Each burger card on the Menu shows its price (`formatPrice(item.price)`, unchanged) once, in a pill in the top-right corner of the image box: background `brand`, text `onBrand` in `priceBadge` (tabular digits), height `priceBadgeHeight`, minimum width `priceBadgeMinWidth`, horizontal padding `m`, radius `radiusPill`, text centered and on one line, inset `s` from the box's top and right edges. No border, no shadow, no transition, animation or hover style (5.8).
+- Its size comes only from the tokens, never from the card or image width, so all badges look the same at 1, 2 and 3 columns; with today's prices (two digits) every badge is 72 x 32. A longer price makes the badge wider, never cut off.
+- It covers at most 80 x 40 px of the box (inset plus badge): about 33 % of the width and 17 % of the height of the smallest box (242 px), about 25 % / 12 % at a 390 px window.
+- It is drawn above the image box in every image state (loading, loaded, failed, no `imagePath`), independent of the image.
+- Android: no badge; the burger card keeps its price line (5.3). Order cards are unchanged on both clients.
 
 ### 5.5 Buttons
 | Button | Enabled | Disabled |

@@ -2,6 +2,7 @@ Status: Accepted
 Accepted-by: owner, 2026-12-08, relayed by ceo: "ADRs 0009, 0010, 0011, 0012 and 0013 accepted, with imagePath optional in ADR 0009."
 Amended (Amendment A, square uncropped image box, Accepted): owner, 2026-12-09, see the section "Amendment A" and its Accepted-by line.
 Amended (Amendment B, responsive menu grid and header padding, Accepted): owner, 2026-12-09, see the section "Amendment B" and its Accepted-by line. WB1 to WB4 replace WA1's centered, capped image box and add the grid, the column width and the header padding; sections 1 to 4 otherwise stay in force.
+Amended (Amendment C, web price badge, Accepted): owner, 2026-12-10, see the section "Amendment C" and its Accepted-by line. WC1 replaces the placement of `BurgerImage` in section 3 with the `.burger-media` wrapper and the price badge, and removes the price line from burger cards; sections 1 to 4 and Amendments A and B otherwise stay in force.
 
 # 0011 Web: theme stylesheet, tab icons, burger images and placeholder
 
@@ -89,6 +90,43 @@ WB3. Tests (Vitest + jsdom, ADR 0008):
 
 WB4. No new dependency; `package-lock.json` unchanged; no backend or contract change.
 
+## Amendment C (2026-12-10): price badge on the burger image
+Status: Accepted
+Accepted-by: owner, 2026-12-10, relayed by ceo: "Accepted, have the cto set both amendments to Accepted"
+Spec: docs/specs/0003-web-price-badge.md (Approved; AC-B1 to AC-B8, A4, A9)
+
+Implements ADR 0010 Amendment C (Accepted). Web only; no backend, Android, contract or dependency change (spec A1, AC-B8).
+
+Facts in `web/` on `main` @ cde7a7c:
+- `MenuPage.tsx:23` renders `<p className="price">{formatPrice(item.price)}</p>` after the description; `MenuPage.tsx:20` renders `<BurgerImage item={item} />` as the first element of the card.
+- `BurgerImage.tsx:9`: with no `imagePath`, the box itself is `<div className="burger-image" role="img" aria-label={item.name} />`. Children of an element with role `img` are presentational: a badge placed inside that box would not be read by screen readers in the no-image state.
+- `.burger-image` (`theme.css:194-203`) has `position: relative`, `overflow: hidden`, `margin: 0 0 var(--space-m)` (bottom only).
+- `.card .price` (`theme.css:183-186`) is also used by the order total on My orders (`OrdersPage.tsx:23`).
+- Tests that find the price inside a burger card: `App.test.tsx:21,23` and `visualPolish.test.tsx:76,90` (`within(card).getByText("₪42" | "₪38")`, where `card` is the `li`). No test uses the `price` class.
+
+WC1. Placement (architectural; replaces "`MenuPage` renders `BurgerImage` as the first element of each burger card" in section 3):
+- `MenuPage` renders, as the first element of each burger card, a wrapper `<div className="burger-media">` containing `<BurgerImage item={item} />` followed by `<p className="price-badge">{formatPrice(item.price)}</p>`. The `<p className="price">` line is removed from burger cards.
+- `BurgerImage.tsx` is **not changed**: it keeps only the image and placeholder states (section 3), and the badge is a sibling of the box, so it is rendered in every image state (A9) and is never inside the `role="img"` element.
+- `OrdersPage.tsx`, `App.tsx`, `format.ts`, `client.ts`, `types.ts`, `vite.config.ts` are not changed.
+
+WC2. `web/src/theme.css`:
+- `:root`: add `--font-size-price-badge: 20px`, `--font-weight-price-badge: 700`, `--size-price-badge-height: 32px`, `--size-price-badge-min-width: 72px`, `--radius-pill: 16px`.
+- `.burger-media { position: relative; }` (a stretched flex child of `.menu-grid .card`, so the box inside keeps the full card content width). The box keeps its bottom-only margin, so the wrapper's top-right corner is the box's top-right corner.
+- `.price-badge`: `position: absolute; top: var(--space-s); right: var(--space-s); box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: var(--size-price-badge-height); min-width: var(--size-price-badge-min-width); padding: 0 var(--space-m); margin: 0; border-radius: var(--radius-pill); background: var(--color-brand); color: var(--color-on-brand); font-size: var(--font-size-price-badge); font-weight: var(--font-weight-price-badge); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums;`. Being a later positioned sibling, it paints above the box without a `z-index`.
+- `.card .price` stays (order total on My orders). No `transition`, `animation` or `:hover` rule (AC-B6). No other rule changes.
+
+WC3. Tests (Vitest + jsdom, ADR 0008; owner's rule A4, verbatim: "If an existing test checks the old price line, it may be updated to find the price in the badge instead, and must be listed in the report. Add one test that each card shows its price in the badge."):
+- One new test in `web/src/visualPolish.test.tsx`, rendered with an item without `imagePath` too (A9): for every menu item, within its card `li`, `getAllByText(formatPrice(item.price))` has exactly one element, and that element has class `price-badge` and is inside `.burger-media` together with the `.burger-image` box (AC-B1, AC-B3).
+- **No existing test change is expected**: the four existing assertions find the price text within the card `li`, which still contains it exactly once. If one fails only because the price moved into the badge, it may be changed only to find the price in the badge; every changed test is listed in the dev REPORT by file and test name.
+- jsdom applies no CSS: the badge position, size, colors and the equal size at 1, 2 and 3 columns are checked by cto review of `theme.css` against the design reference and by the owner by eye in Chrome at 390, 800 and 1280 px (AC-B2, AC-B4, AC-B5).
+
+WC4. No new dependency; `package-lock.json` unchanged.
+
+Alternatives for Amendment C (placement):
+- **Wrapper `.burger-media` in `MenuPage` with the badge as a sibling of the image box (chosen).** Pros: `BurgerImage` and its tests are untouched; the badge is outside the image state logic, so it is always shown; it is not hidden inside `role="img"`; the price stays in `MenuPage` with the rest of the card text. Cons: one extra `div`; the price is read right after the image's name, before the name heading.
+- **Badge inside `BurgerImage` (new `price` or `children` prop rendered in `.burger-image`).** Pros: no wrapper; `overflow: hidden` of the box clips the badge to the box. Cons: in the no-`imagePath` branch the box has `role="img"`, so the price would be presentational (not announced); fixing that means moving `role`/`aria-label` to a new inner element, a larger change to an Accepted component; mixes price display into the image component.
+- **Badge positioned against the card (`.card` relative, badge at top `l` + `s`, right `l` + `s`), placed after the description in the DOM.** Pros: keeps today's reading order (name, description, price). Cons: the offset depends on the card padding and border, so a later card-style change silently moves the badge off the image corner; fragile against AC-B5.
+
 ## Alternatives Considered
 - **Icons**
   - **Inline SVG with the vendored Material Symbols path (chosen).** Pros: no dependency; same glyph as Android; `currentColor` theming; trivial to test. Cons: two path strings copied by hand (provenance recorded in `docs/assets/LICENSES.md`).
@@ -136,3 +174,8 @@ Owner's answers (2026-12-09, relayed by ceo, verbatim; full text in the Accepted
 - On 1: "All recommended, and for decision 4: the cart and Place order bar widen with the new 1200 px column, so they line up with the grid." (WB1: `.content` at 1200 px; `.actions` and `.message-error` unchanged and aligned with the grid).
 - On 2: "8. Tests as proposed; a test that breaks only because of the new layout may be changed and must be listed in the report." (WB3).
 - "Spec 0002 amendment, ADR 0010 Amendment B, ADR 0011 Amendment B, ADR 0012 Amendment B and design reference change P2 accepted."
+
+## Decision requested from owner (Amendment C, 2026-12-10)
+1. Accept the web implementation: a `.burger-media` wrapper in `MenuPage.tsx` with the price badge as a sibling of the unchanged `BurgerImage` box, the old price line removed from burger cards, the `theme.css` tokens and rules of WC2 (values from ADR 0010 Amendment C), and the tests of WC3 (one new test, no existing test change expected, visual checks by cto review and the owner in Chrome)? Recommended.
+
+Owner's answer (2026-12-10, relayed by ceo, verbatim): "Accepted, have the cto set both amendments to Accepted" (answer 1: accepted as recommended).
