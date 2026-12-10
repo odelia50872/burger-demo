@@ -27,6 +27,8 @@
   --font-weight-price: 600;
   --font-size-label: 16px;
   --font-weight-label: 600;
+  --font-size-price-badge: 20px;
+  --font-weight-price-badge: 700;
   --font-size-tab-label: 12px;
   --font-weight-tab-label: 500;
 
@@ -40,11 +42,14 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --radius-image: 8px;
+  --radius-pill: 16px;
 
   --size-header-height: 56px;
   --size-quantity-button: 40px;
   --size-button-height: 48px;
   --size-icon-size: 24px;
+  --size-price-badge-height: 32px;
+  --size-price-badge-min-width: 72px;
   --size-content-max-width: 720px;
   --size-grid-max-width: 1200px;
   --border-width: 1px;
@@ -200,6 +205,32 @@ button {
   overflow: hidden;
   border-radius: var(--radius-image);
   background: var(--color-placeholder);
+}
+
+.burger-media {
+  position: relative;
+}
+
+.price-badge {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--size-price-badge-height);
+  min-width: var(--size-price-badge-min-width);
+  padding: 0 var(--space-m);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--font-size-price-badge);
+  font-weight: var(--font-weight-price-badge);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .burger-image img {

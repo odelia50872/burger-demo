@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
 import { imageUrl } from "./api/client";
+import { formatPrice } from "./format";
 import { errorResponse, recordedRequests, requestedPaths, stubFetch } from "./test/fetchStub";
 import { menu, orders } from "./test/fixtures";
 
@@ -91,6 +92,18 @@ describe("burger images", () => {
     await userEvent.click(button("Add one Veggie Burger"));
     expect(quantityOf("Veggie Burger")).toBe("1");
     expect(requestedPaths(fetchMock)).toEqual([MENU]);
+  });
+
+  it("AC-B1, AC-B3: each card shows its price once, in the price badge next to the image box, also without imagePath", async () => {
+    await renderMenu({}, menuWithoutImage);
+    menuWithoutImage.forEach((item) => {
+      const matches = within(burgerCard(item.name)).getAllByText(formatPrice(item.price));
+      expect(matches).toHaveLength(1);
+      expect(matches[0].classList.contains("price-badge")).toBe(true);
+      const media = matches[0].closest(".burger-media");
+      expect(media).not.toBeNull();
+      expect(media?.querySelector(".burger-image")).not.toBeNull();
+    });
   });
 
   it("AC-V5: My orders shows no images", async () => {
