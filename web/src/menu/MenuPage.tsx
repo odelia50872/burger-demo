@@ -17,10 +17,12 @@ export const MenuPage = ({ items, composition }: Props) => {
           const quantity = quantities[item.id] ?? 0;
           return (
             <li key={item.id} className="card">
-              <BurgerImage item={item} />
+              <div className="burger-media">
+                <BurgerImage item={item} />
+                <p className="price-badge">{formatPrice(item.price)}</p>
+              </div>
               <h2>{item.name}</h2>
               <p className="description">{item.description}</p>
-              <p className="price">{formatPrice(item.price)}</p>
               <div className="quantity-row" role="group" aria-label={`Quantity of ${item.name}`}>
                 <button
                   type="button"
